@@ -12,8 +12,6 @@ env:
   GODOT_DOWNLOAD_URL: "https://github.com/godotengine/godot/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip"
   EXPORT_TEMPLATES_URL: "https://github.com/godotengine/godot/releases/download/4.5.2-stable/Godot_v4.5.2-stable_export_templates.tpz"
   PROJECT_PATH: "game"
-  ANDROID_SDK_VERSION: "34"
-  ANDROID_NDK_VERSION: "27.0.12077973"
 
 jobs:
   validate-and-build:
@@ -52,13 +50,12 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: ${{ env.ANDROID_SDK_VERSION }}
-          ndk-version: ${{ env.ANDROID_NDK_VERSION }}
           cmdline-tools-version: "latest"
 
-      - name: Accept Android Licenses
+      - name: Install Android SDK Platforms and NDK
         run: |
           yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" > /dev/null
 
       # ==================== VALIDATE PROJECT STRUCTURE ====================
       - name: Verify Project Structure
@@ -151,7 +148,6 @@ jobs:
             echo "::error::APK too small, likely incomplete"
             exit 1
           fi
-          # Verify APK structure
           unzip -l "$APK" | head -20
 
       # ==================== UPLOAD ARTIFACTS ====================
