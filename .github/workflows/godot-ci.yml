@@ -1,0 +1,265 @@
+name: Godot CI - Colorfolk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.5.2"
+  GODOT_DOWNLOAD_URL: "https://github.com/godotengine/godot/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip"
+  EXPORT_TEMPLATES_URL: "https://github.com/godotengine/godot/releases/download/4.5.2-stable/Godot_v4.5.2-stable_export_templates.tpz"
+  PROJECT_PATH: "game"
+  ANDROID_SDK_VERSION: "34"
+  ANDROID_NDK_VERSION: "27.0.12077973"
+
+jobs:
+  validate-and-build:
+    name: Validate & Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # ==================== CHECKOUT ====================
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # ==================== SETUP GODOT ====================
+      - name: Download Godot 4.5.2
+        run: |
+          mkdir -p /tmp/godot
+          cd /tmp/godot
+          wget -q -O godot.zip "${{ env.GODOT_DOWNLOAD_URL }}"
+          unzip -q godot.zip
+          chmod +x Godot_v4.5.2-stable_linux.x86_64
+          sudo mv Godot_v4.5.2-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Download Export Templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.5.2.stable
+          cd /tmp/godot
+          wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
+          unzip -q templates.tpz -d templates
+          mv templates/* ~/.local/share/godot/export_templates/4.5.2.stable/
+          ls -la ~/.local/share/godot/export_templates/4.5.2.stable/
+
+      # ==================== SETUP ANDROID SDK ====================
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: ${{ env.ANDROID_SDK_VERSION }}
+          ndk-version: ${{ env.ANDROID_NDK_VERSION }}
+          cmdline-tools-version: "latest"
+
+      - name: Accept Android Licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+
+      # ==================== VALIDATE PROJECT STRUCTURE ====================
+      - name: Verify Project Structure
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          echo "=== Project Files ==="
+          find . -type f \( -name "*.gd" -o -name "*.tscn" -o -name "*.gdshader" -o -name "*.cfg" -o -name "*.tres" \) | head -30
+          echo ""
+          echo "=== Asset Files ==="
+          find assets/models -name "*.glb" | wc -l
+          find assets/models -name "*.glb" | head -20
+
+      # ==================== HEADLESS VALIDATION TESTS ====================
+      - name: Run Minimal Logic Test (Headless)
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless -e --main-scene res://scenes/test/minimal_test.tscn 2>&1 | tee minimal_test.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Minimal test failed"
+            exit 1
+          fi
+
+      - name: Run Full Visual Test (Headless)
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless -e --main-scene res://scenes/test/test_scene.tscn 2>&1 | tee visual_test.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Visual test failed"
+            exit 1
+          fi
+
+      - name: Run MainLoop Logic Test (Headless)
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless -s res://scripts/test/main_loop_test.gd 2>&1 | tee mainloop_test.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::MainLoop test failed"
+            exit 1
+          fi
+
+      # ==================== VERIFY ASSET LOADING ====================
+      - name: Verify GLB Asset Loading
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          cat > verify_assets.gd << 'EOF'
+extends MainLoop
+
+func _initialize():
+    print("=== Verifying GLB Asset Loading ===")
+    var errors = 0
+    
+    # Test character models
+    var chars = ["character_base", "character_ponpon", "character_kep", "character_yaprak", 
+                 "character_bere", "character_anten", "character_kristal", "character_kalp", "character_damla"]
+    for c in chars:
+        var path = "res://assets/models/characters/%s.glb" % c
+        var scene = load(path)
+        if scene:
+            print("✓ Loaded: %s" % path)
+        else:
+            print("✗ FAILED: %s" % path)
+            errors += 1
+    
+    # Test house models
+    var houses = ["kulube", "ikiz_ev", "sira_ev", "kose_ev", "konak"]
+    var colors = range(8)
+    for h in houses:
+        for color in colors:
+            var path = "res://assets/models/houses/house_%s_color%d.glb" % [h, color]
+            var scene = load(path)
+            if scene:
+                print("✓ Loaded: %s" % path)
+            else:
+                print("✗ FAILED: %s" % path)
+                errors += 1
+    
+    # Test road tiles
+    var roads = ["straight_h", "straight_v", "corner_bl", "corner_br", "corner_tl", "corner_tr",
+                 "tjunction_t", "tjunction_r", "tjunction_b", "tjunction_l", "cross"]
+    for r in roads:
+        var path = "res://assets/models/road/road_%s.glb" % r
+        var scene = load(path)
+        if scene:
+            print("✓ Loaded: %s" % path)
+        else:
+            print("✗ FAILED: %s" % path)
+            errors += 1
+    
+    print("\n=== Summary: %d errors ===" % errors)
+    if errors > 0:
+        quit(1)
+    else:
+        print("✓ All assets loaded successfully!")
+        quit(0)
+
+func _finalize(): pass
+func _idle(delta): return true
+EOF
+          godot --headless -s verify_assets.gd 2>&1 | tee asset_verify.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Asset verification failed"
+            exit 1
+          fi
+
+      # ==================== PYTHON VALIDATION (Reference) ====================
+      - name: Run Python Logic Validation (Reference)
+        run: |
+          cd ${{ env.PROJECT_PATH }}/..
+          python3 docs/sim/simulation_logic_test.py 2>&1 | tee python_validation.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Python validation failed"
+            exit 1
+          fi
+
+      # ==================== BUILD ANDROID APK ====================
+      - name: Build Android APK
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          mkdir -p builds/android
+          godot --headless --export-release "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::error::Android build failed"
+            cat android_build.log
+            exit 1
+          fi
+
+      - name: Verify APK
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          APK="builds/android/colorfolk.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::APK not found at $APK"
+            exit 1
+          fi
+          SIZE=$(stat -c%s "$APK")
+          echo "APK size: $SIZE bytes ($((SIZE / 1024 / 1024)) MB)"
+          if [ $SIZE -lt 1000000 ]; then
+            echo "::error::APK too small, likely incomplete"
+            exit 1
+          fi
+          # Verify APK structure
+          unzip -l "$APK" | head -20
+
+      # ==================== UPLOAD ARTIFACTS ====================
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: colorfolk-apk
+          path: ${{ env.PROJECT_PATH }}/builds/android/colorfolk.apk
+          retention-days: 30
+
+      - name: Upload Test Logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: |
+            ${{ env.PROJECT_PATH }}/minimal_test.log
+            ${{ env.PROJECT_PATH }}/visual_test.log
+            ${{ env.PROJECT_PATH }}/mainloop_test.log
+            ${{ env.PROJECT_PATH }}/asset_verify.log
+            ${{ env.PROJECT_PATH }}/python_validation.log
+            ${{ env.PROJECT_PATH }}/android_build.log
+          retention-days: 7
+
+      # ==================== SUMMARY ====================
+      - name: Build Summary
+        if: success()
+        run: |
+          echo "## ✅ Colorfolk Build Successful"
+          echo ""
+          echo "### Tests Passed:"
+          echo "- Minimal logic test (headless)"
+          echo "- Full visual test (headless)"
+          echo "- MainLoop logic test (headless)"
+          echo "- Asset verification (all GLB models)"
+          echo "- Python reference validation"
+          echo ""
+          echo "### Artifacts:"
+          echo "- Android APK: \`builds/android/colorfolk.apk\`"
+          echo ""
+          echo "### Next Steps (M1):"
+          echo "1. Solver + Bot Test infrastructure"
+          echo "2. 10 playable levels with difficulty curve"
+          echo "3. Visual polish & animations"
+          echo "4. Android device testing"
+
+      - name: Failure Summary
+        if: failure()
+        run: |
+          echo "## ❌ Colorfolk Build Failed"
+          echo ""
+          echo "Check the logs in the \`test-logs\` artifact for details."
+          echo "Common issues:"
+          echo "- Scene loading errors (check .tscn files)"
+          echo "- Script parse errors (check .gd files)"
+          echo "- Missing assets (check .glb files)"
+          echo "- Android SDK/NDK version mismatch"
