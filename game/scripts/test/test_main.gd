@@ -1,14 +1,17 @@
 extends Node3D
+class_name TestMain
 
-## Colorfolk - M0 Görünüm Denemesi Ana Script
-## Bu script test sahnesini başlatır ve sistemleri birbirine bağlar.
+## Colorfolk - M0/M1 Görünüm ve Entegrasyon Testi
+## Test sahnesini başlatır ve sistemleri birbirine bağlar.
 
 @onready var road_manager = %RoadManager
 @onready var house_manager = %HouseManager
 @onready var character_mesh = %CharacterMultiMesh
 @onready var simulation = %Simulation
 @onready var level_data = %LevelData
+@onready var color_palette = %ColorPalette
 @onready var camera = %Camera3D
+@onready var game_test = %GameTest
 
 ## Test durumu
 var _test_running: bool = false
@@ -22,12 +25,14 @@ func _ready() -> void:
 
 func _setup_resources() -> void:
 	# Shader materyallerini oluştur
-	var char_shader = load("res://shaders/character_shader.gdshader")
+	var char_shader = GDShader.new()
+	char_shader.code = load("res://shaders/character_shader.gdshader").source_code
 	var char_material = ShaderMaterial.new()
 	char_material.shader = char_shader
 	character_mesh.character_material = char_material
 	
-	var house_shader = load("res://shaders/house_shader.gdshader")
+	var house_shader = GDShader.new()
+	house_shader.code = load("res://shaders/house_shader.gdshader").source_code
 	var faded_mat = ShaderMaterial.new()
 	faded_mat.shader = house_shader
 	var vibrant_mat = ShaderMaterial.new()
@@ -40,27 +45,28 @@ func _setup_resources() -> void:
 	_create_placeholder_meshes()
 
 func _create_placeholder_meshes() -> void:
-	# Load actual Blender-generated character model (base)
-	var char_base = load("res://assets/models/characters/character_base.glb")
-	if char_base:
-		var char_scene = char_base.instantiate()
-		# Find the mesh in the scene
-		for child in char_scene.get_children():
-			if child is MeshInstance3D:
-				character_mesh.character_mesh = child.mesh
-				break
-		char_scene.queue_free()
-	else:
-		print("Warning: Could not load character_base.glb, using placeholder")
-		# Fallback placeholder - use BoxMesh directly
-		var box = BoxMesh.new()
-		box.size = Vector3(0.3, 0.5, 0.3)
-		character_mesh.character_mesh = box
+	# Karakter placeholder (basit küp + küre)
+	var char_mesh = ArrayMesh.new()
+	var arrays = []
+	arrays.resize(Mesh.ARRAY_MAX)
 	
+	# Basit karakter geometrisi (gövde + baş)
+	var st = SurfaceTool.new()
+	var box = BoxMesh.new()
+	box.size = Vector3(0.3, 0.5, 0.3)
+	var sphere = SphereMesh.new()
+	sphere.radius = 0.2
+	sphere.height = 0.25
+	
+	st.append_from(box, 0)
+	st.append_from(sphere, 0)
+	st.commit(char_mesh)
+	
+	character_mesh.character_mesh = char_mesh
 	character_mesh.max_characters = 32
 	
-	# House models loaded by house_manager.setup_level()
-	pass
+	# Ev placeholder scene'leri oluştur
+	_create_house_placeholder_scenes()
 
 func _create_house_placeholder_scenes() -> void:
 	var shapes = {
@@ -71,32 +77,37 @@ func _create_house_placeholder_scenes() -> void:
 		"konak": Vector2i(2, 2),
 	}
 	
-	for shape_name in shapes:
-		var size = shapes[shape_name]
+	for shape_name, size in shapes:
 		var root = Node3D.new()
 		root.name = shape_name
 		
-		# Temel ev yapısı - use BoxMesh directly
+		# Temel ev yapısı
+		var mesh = ArrayMesh.new()
+		var st = SurfaceTool.new()
 		var box = BoxMesh.new()
 		box.size = Vector3(size.x, 0.8, size.y)
+		st.append_from(box, 0)
+		st.commit(mesh)
 		
 		var mesh_instance = MeshInstance3D.new()
-		mesh_instance.mesh = box
+		mesh_instance.mesh = mesh
 		root.add_child(mesh_instance)
 		
-		# Pencereler (köşelerde küçük küpler) - use BoxMesh directly
+		# Pencereler (köşelerde küçük küpler)
 		var window_positions = _get_window_positions(shape_name, size)
-		for i in range(window_positions.size()):
-			var wp = window_positions[i]
+		for i, wp in enumerate(window_positions):
+			var win_mesh = ArrayMesh.new()
+			var win_st = SurfaceTool.new()
 			var win_box = BoxMesh.new()
 			win_box.size = Vector3(0.15, 0.3, 0.15)
+			win_st.append_from(win_box, 0)
+			win_st.commit(win_mesh)
 			
 			var win_instance = MeshInstance3D.new()
-			win_instance.mesh = win_box
+			win_instance.mesh = win_mesh
 			win_instance.position = Vector3(wp.x, 0.4, wp.y)
 			root.add_child(win_instance)
 		
-		# Store the root Node3D directly (not a PackedScene)
 		house_manager.house_scenes[shape_name] = root
 
 func _get_window_positions(shape_name: String, size: Vector2i) -> Array[Vector2]:
@@ -130,7 +141,7 @@ func _setup_signals() -> void:
 	house_manager.house_completed_visual.connect(_on_house_completed_visual)
 
 func _start_test() -> void:
-	print("=== Colorfolk M0 Görünüm Denemesi Başlıyor ===")
+	print("=== Colorfolk M0/M1 Görünüm ve Entegrasyon Testi ===")
 	
 	# Simülasyonu başlat
 	simulation.initialize(level_data)
@@ -148,8 +159,7 @@ func _start_test() -> void:
 	_place_initial_groups_visual()
 	
 	_test_running = true
-	print("Test hazır. Grupları göndermek için 1, 2, 3 tuşlarına basın.")
-	print("Banktan göndermek için Shift+1, Shift+2, Shift+3 tuşlarına basın.")
+	print("Test hazır. Otomatik simülasyon başlayacak.")
 
 func _adjust_camera() -> void:
 	# Kamerayı ızgarayı kapsayacak şekilde ayarla
@@ -162,13 +172,11 @@ func _adjust_camera() -> void:
 func _place_initial_groups_visual() -> void:
 	# Simülasyondaki yoldaki grupları görselleştir
 	var road_groups = simulation.get_road_groups()
-	for i in range(road_groups.size()):
-		var group = road_groups[i]
+	for i, group in enumerate(road_groups):
 		_visualize_group_on_road(group, i)
 
 func _visualize_group_on_road(group: Dictionary, road_index: int) -> void:
-	var palette = load("res://scripts/core/color_palette.gd").new()
-	var color = palette.get_character_color(group.color_index)
+	var color = color_palette.get_character_color(group.color_index)
 	var count = group.count
 	
 	# Grubu yolda arka arkaya yerleştir
@@ -212,33 +220,22 @@ func _send_road_group(index: int) -> void:
 	if index < road_groups.size():
 		print("Yoldan grup gönderiliyor: index=%d, color=%d, count=%d" % [index, road_groups[index].color_index, road_groups[index].count])
 		simulation.send_group(index)
-		_visualize_group_movement(index)
+		call_deferred("_update_visual_after_simulation")
 
 func _send_bank_group(index: int) -> void:
 	var bank_groups = simulation.get_bank_groups()
 	if index < bank_groups.size():
 		print("Banktan grup gönderiliyor: index=%d, color=%d, count=%d" % [index, bank_groups[index].color_index, bank_groups[index].count])
 		simulation.send_bank_group(index)
+		call_deferred("_update_visual_after_simulation")
 
 func _send_next_road_group() -> void:
 	var road_groups = simulation.get_road_groups()
 	if not road_groups.is_empty():
 		_send_road_group(0)
 
-func _visualize_group_movement(road_index: int) -> void:
-	# Grubu yolda ilerlet ve eve girmesini animasyonla göster
-	var road_groups = simulation.get_road_groups()
-	if road_index >= road_groups.size():
-		return
-	
-	var group = road_groups[road_index]
-	# Bu basit testte anında simülasyon sonucunu reflektiyoruz
-	# Gerçek implementasyonda tween ile animasyon yapılacak
-	call_deferred("_update_visual_after_simulation")
-
 func _update_visual_after_simulation() -> void:
 	# Simülasyon sonrası görsel güncelleme
-	# Ev doluluklarını güncelle
 	for house in simulation.get_houses():
 		house_manager.update_house_fill(house.id, house.filled_cells, house.cells.size())
 	
@@ -246,11 +243,9 @@ func _update_visual_after_simulation() -> void:
 	_visualize_bank_groups()
 
 func _visualize_bank_groups() -> void:
-	# Bank alanını göster (ekran altı veya yan)
 	var bank_groups = simulation.get_bank_groups()
 	print("Bank grupları: %d" % bank_groups.size())
-	for i in range(bank_groups.size()):
-		var group = bank_groups[i]
+	for i, group in enumerate(bank_groups):
 		print("  Bank[%d]: color=%d, count=%d" % [i, group.color_index, group.count])
 
 func _on_house_completed(house_id: int) -> void:
