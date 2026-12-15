@@ -1,4 +1,5 @@
 extends RefCounted
+class_name LevelGenerator
 
 ## Colorfolk - Bölüm Üreticisi
 ## Procedural level generation for creating solvable puzzles.
@@ -42,7 +43,9 @@ func generate_level(level_index: int, grid_size: Vector2i, color_count: int, ban
 	level.houses = _place_houses(grid_size, color_count, level.road_path)
 	
 	# Karakter gruplarını oluştur (toplam karakter = toplam ev hücresi)
-	level.initial_groups, level.upcoming_groups = _generate_groups(level.houses, color_count, max_group_size, bank_slots)
+	var groups = _generate_groups(level.houses, color_count, max_group_size, bank_slots)
+	level.initial_groups = groups[0]
+	level.upcoming_groups = groups[1]
 	
 	# Zorluk hedefi
 	level.target_win_rate_first_try = _calculate_target_win_rate(level_index)
@@ -104,7 +107,7 @@ func _place_houses(grid_size: Vector2i, color_count: int, road_path: Array[Vecto
 	var attempts = 0
 	var max_attempts = 1000
 	var rng = RandomNumberGenerator.new()
-	rng.seed = (uint64(grid_size.x) << 32) | uint64(grid_size.y)
+	rng.seed = (int(grid_size.x) << 32) | int(grid_size.y)
 	
 	while attempts < max_attempts:
 		attempts += 1
@@ -148,10 +151,10 @@ func _place_houses(grid_size: Vector2i, color_count: int, road_path: Array[Vecto
 				# Yerleştir
 				var color_index = rng.randi_range(0, color_count - 1)
 				var house = {
-					id: house_id,
-					cells: rotated_cells,
-					color_index: color_index,
-					shape_type: shape_name,
+					"id": house_id,
+					"cells": rotated_cells,
+					"color_index": color_index,
+					"shape_type": shape_name,
 				}
 				houses.append(house)
 				house_id += 1
@@ -178,7 +181,7 @@ func _rotate_shape(cells: Array[Vector2i], rotation: int, origin: Vector2i) -> A
 	for cell in cells:
 		var rel = cell
 		# 90 derece rotasyon: (x, y) -> (-y, x)
-		for _ in range(rotation):
+		for _i in range(rotation):
 			rel = Vector2i(-rel.y, rel.x)
 		result.append(origin + rel)
 	return result
@@ -190,7 +193,8 @@ func _choose_weighted_shape(rng: RandomNumberGenerator) -> String:
 	
 	var pick = rng.randi_range(1, total)
 	var cumulative = 0
-	for shape, weight in SHAPE_WEIGHTS:
+	for shape in SHAPE_WEIGHTS:
+		var weight = SHAPE_WEIGHTS[shape]
 		cumulative += weight
 		if pick <= cumulative:
 			return shape
@@ -275,10 +279,10 @@ func _fallback_house_placement(grid_size: Vector2i, color_count: int, road_path:
 				occupied["%d,%d" % [wc.x, wc.y]] = true
 			
 			houses.append({
-				id: house_id,
-				cells: world_cells,
-				color_index: rng.randi_range(0, color_count - 1),
-				shape_type: shape,
+				"id": house_id,
+				"cells": world_cells,
+				"color_index": rng.randi_range(0, color_count - 1),
+				"shape_type": shape,
 			})
 			house_id += 1
 			shape_idx += 1

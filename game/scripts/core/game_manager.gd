@@ -1,7 +1,6 @@
 extends Node
-class_name GameManager
 
-## Colorfolk - Main Game Manager
+## Colorfolk - Main Game Manager (Autoload Singleton)
 ## Coordinates game state, level loading, and system integration.
 
 signal level_started(level_index: int)
@@ -15,14 +14,14 @@ signal house_completed(house_id: int, color_index: int)
 
 ## Internal state
 var current_level_index: int = 0
-var current_level: LevelData = null
+var current_level = null
 var is_playing: bool = false
 var is_paused: bool = false
 
-## System references
-var simulation: Simulation = null
-var level_validator: LevelValidator = null
-var solver: Solver = null
+## System references (loaded dynamically to avoid autoload order issues)
+var simulation = null
+var level_validator = null
+var solver = null
 
 ## ID generators
 var _next_character_id: int = 0
@@ -30,10 +29,14 @@ var _next_house_id: int = 0
 var _next_group_id: int = 0
 
 func _ready() -> void:
-	# Initialize systems
-	simulation = Simulation.new()
-	level_validator = LevelValidator
-	solver = Solver.new()
+	# Initialize systems (load classes dynamically to avoid autoload order issues)
+	var SimulationClass = load("res://scripts/core/simulation.gd")
+	var LevelValidatorClass = load("res://scripts/core/level_validator.gd")
+	var SolverClass = load("res://scripts/core/solver.gd")
+	
+	simulation = SimulationClass.new()
+	level_validator = LevelValidatorClass
+	solver = SolverClass.new()
 	
 	# Connect simulation signals
 	simulation.house_completed.connect(_on_house_completed)
@@ -52,7 +55,7 @@ func start_level(level_index: int) -> void:
 		return
 	
 	# Validate level
-	var validation = LevelValidator.validate(current_level)
+	var validation = level_validator.validate(current_level)
 	if not validation.valid:
 		push_error("Level %d validation failed: %s" % [level_index, validation.errors])
 		return
@@ -140,14 +143,14 @@ func generate_group_id() -> int:
 	_next_group_id += 1
 	return id
 
-func get_simulation() -> Simulation:
+func get_simulation():
 	return simulation
 
-func get_current_level() -> LevelData:
+func get_current_level():
 	return current_level
 
 func is_level_solvable() -> bool:
 	if not current_level:
 		return false
-	var validation = LevelValidator.validate(current_level)
+	var validation = level_validator.validate(current_level)
 	return validation.solvable

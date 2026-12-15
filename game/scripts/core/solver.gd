@@ -14,7 +14,7 @@ class SolverResult:
 	var time_ms: float = 0.0
 	var max_depth: int = 0
 	
-	func to_string() -> String:
+	func to_string_() -> String:
 		if not solvable:
 			return "UNSOLVABLE (nodes: %d, time: %.2fms)" % [nodes_explored, time_ms]
 		return "SOLVED in %d moves (nodes: %d, time: %.2fms)" % [solution.size(), nodes_explored, time_ms]
@@ -32,7 +32,7 @@ const MAX_BANK_SLOTS = 5
 @export var use_heuristic: bool = true  # Use A* style heuristic
 
 ## Internal state
-var level_data: LevelData
+var level_data
 var start_time: float = 0.0
 var nodes_explored: int = 0
 var visited: Dictionary = {}
@@ -40,7 +40,7 @@ var visited: Dictionary = {}
 ## Public API
 
 ## Solve a level and return result
-func solve(level: LevelData) -> SolverResult:
+func solve(level) -> SolverResult:
 	var result = SolverResult.new()
 	level_data = level
 	start_time = Time.get_ticks_msec()
@@ -75,12 +75,12 @@ func solve(level: LevelData) -> SolverResult:
 	return result
 
 ## Quick solvability check (no full solution path)
-func is_solvable(level: LevelData) -> bool:
+func is_solvable(level: Object) -> bool:
 	var result = solve(level)
 	return result.solvable
 
 ## Get difficulty metrics for a level
-func analyze_difficulty(level: LevelData) -> Dictionary:
+func analyze_difficulty(level: Object) -> Dictionary:
 	var result = solve(level)
 	var metrics = {
 		"solvable": result.solvable,
@@ -156,7 +156,7 @@ class SolverState:
 	var next_group_id: int = 0
 	var action_history: Array[int] = []  # For path reconstruction
 
-func _build_initial_state(level: LevelData) -> SolverState:
+func _build_initial_state(level) -> SolverState:
 	var state = SolverState.new()
 	
 	# Road groups: first 3 from initial_groups
@@ -177,12 +177,12 @@ func _build_initial_state(level: LevelData) -> SolverState:
 	# Houses
 	for h in level.houses:
 		var house = {
-			id: h.id,
-			color_index: h.color_index,
-			capacity: h.cells.size(),
-			filled_cells: 0,
-			completed: false,
-			cells: h.cells.duplicate()
+			"id": h.id,
+			"color_index": h.color_index,
+			"capacity": h.cells.size(),
+			"filled_cells": 0,
+			"completed": false,
+			"cells": h.cells.duplicate()
 		}
 		state.houses.append(house)
 	
@@ -198,7 +198,7 @@ func _is_goal_state(state: SolverState) -> bool:
 	return true
 
 ## Check loss condition: bank full, road empty, no bank group can place
-func _is_dead_state(state: SolverState, level: LevelData) -> bool:
+func _is_dead_state(state: SolverState, level) -> bool:
 	if state.road_groups.is_empty() and state.bank_groups.size() >= level.bank_slots:
 		for group in state.bank_groups:
 			if _can_group_place_any_in_state(group, state):
@@ -464,7 +464,7 @@ func _duplicate_state(state: SolverState) -> SolverState:
 ## Search Algorithms
 
 ## Main search entry point - uses BFS for optimal solution
-func _search(initial_state: SolverState) -> Array[int]:
+func _search(initial_state):
 	# Use BFS with heuristic ordering for optimal (shortest) solution
 	# Queue elements: [state, priority]
 	var queue = []
@@ -530,7 +530,7 @@ func _search(initial_state: SolverState) -> Array[int]:
 			if not inserted:
 				queue.append([new_state, new_priority])
 	
-	return null
+	return []
 
 ## Heuristic action ordering
 func _order_actions_heuristic(state: SolverState, actions: Array[int]) -> Array[int]:
@@ -599,7 +599,7 @@ func _calculate_priority(state: SolverState, last_action: int) -> float:
 	return depth + heuristic
 
 ## Utility: Convert solution to human-readable format
-func solution_to_string(solution: Array[int], level: LevelData) -> String:
+func solution_to_string(solution: Array[int], level) -> String:
 	if solution.is_empty():
 		return "(empty - already solved)"
 	
@@ -632,13 +632,16 @@ func solution_to_string(solution: Array[int], level: LevelData) -> String:
 ## Debug: Print state
 func _print_state(state: SolverState) -> void:
 	print("  Road: %d groups" % state.road_groups.size())
-	for i, g in state.road_groups:
+	for i in range(state.road_groups.size()):
+		var g = state.road_groups[i]
 		print("    [%d] color=%d, count=%d" % [i, g.color_index, g.count])
 	print("  Bank: %d groups" % state.bank_groups.size())
-	for i, g in state.bank_groups:
+	for i in range(state.bank_groups.size()):
+		var g = state.bank_groups[i]
 		print("    [%d] color=%d, rem=%d" % [i, g.color_index, g.remaining])
 	print("  Upcoming: %d groups" % state.upcoming_groups.size())
-	for i, g in state.upcoming_groups:
+	for i in range(state.upcoming_groups.size()):
+		var g = state.upcoming_groups[i]
 		print("    [%d] color=%d, count=%d" % [i, g.color_index, g.count])
 	print("  Houses:")
 	for h in state.houses:

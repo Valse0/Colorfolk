@@ -1,4 +1,5 @@
 extends RefCounted
+class_name Simulation
 
 ## Colorfolk - Oyun Simülasyonu (Mantık Katmanı)
 ## Bu sınıf PURE LOGIC'tir - hiçbir görsel referansı yoktur.

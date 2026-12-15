@@ -1,4 +1,5 @@
 extends Resource
+class_name ColorPalette
 
 ## Colorfolk - Renk Paleti
 ## Her renk: (karakter rengi, ev çatısı rengi, pencere ışığı rengi, soluk versiyon)

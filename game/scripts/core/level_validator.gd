@@ -4,10 +4,14 @@ class_name LevelValidator
 ## Colorfolk - Level Validator
 ## Validates level data and checks solvability using the solver.
 
-static func validate(level: LevelData) -> Dictionary:
+static func validate(level) -> Dictionary:
 	"""Validate level data and return validation result."""
 	var errors = []
 	var warnings = []
+	
+	# Load HOUSE_SHAPES from LevelData (avoid circular dependency)
+	var LevelDataClass = load("res://scripts/core/level_data.gd")
+	var HOUSE_SHAPES = LevelDataClass.HOUSE_SHAPES
 	
 	# Basic validation
 	if level.grid_size.x < 6 or level.grid_size.y < 6:
@@ -45,11 +49,11 @@ static func validate(level: LevelData) -> Dictionary:
 			errors.append("House %d has invalid color index: %d" % [house.id, house.color_index])
 		
 		# Check shape type
-		if not LevelData.HOUSE_SHAPES.has(house.shape_type):
+		if not HOUSE_SHAPES.has(house.shape_type):
 			errors.append("House %d has invalid shape type: %s" % [house.id, house.shape_type])
 		
 		# Check capacity matches shape
-		var expected = LevelData.HOUSE_SHAPES[house.shape_type].size()
+		var expected = HOUSE_SHAPES[house.shape_type].size()
 		var actual = house.cells.size()
 		if expected != actual:
 			warnings.append("House %d capacity mismatch: shape %s expects %d cells, has %d" % [house.id, house.shape_type, expected, actual])
@@ -95,7 +99,8 @@ static func validate(level: LevelData) -> Dictionary:
 	for house in level.houses:
 		color_counts[house.color_index] -= house.cells.size()
 	
-	for color, balance in color_counts:
+	for color in color_counts:
+		var balance = color_counts[color]
 		if balance != 0:
 			warnings.append("Color %d imbalance: %d" % [color, balance])
 	
@@ -103,22 +108,34 @@ static func validate(level: LevelData) -> Dictionary:
 	var solvable = false
 	var solver_result = {}
 	if errors.is_empty():
-		var solver = Solver.new()
-		var result = solver.solve(level, 5000)
-		solvable = result.success
-		solver_result = result
-		
-		if not solvable:
-			warnings.append("Level may be unsolvable (solver could not find solution)")
+		var solver_script = load("res://game/scripts/core/solver.gd")
+		if solver_script:
+			var solver = solver_script.new()
+			# Configure solver
+			solver.max_nodes = 5000
+			var result = solver.solve(level)
+			solvable = result.solvable
+			solver_result = {
+				"solvable": result.solvable,
+				"solution": result.solution,
+				"nodes_explored": result.nodes_explored,
+				"time_ms": result.time_ms,
+				"max_depth": result.max_depth,
+			}
+			
+			if not solvable:
+				warnings.append("Level may be unsolvable (solver could not find solution)")
+		else:
+			push_warning("Solver script not found, skipping solvability check")
 	
 	return {
-		valid: errors.is_empty(),
-		errors: errors,
-		warnings: warnings,
-		solvable: solvable,
-		solver_result: solver_result,
-		solver_nodes_explored: solver_result.nodes_explored if solver_result.has("nodes_explored") else 0,
-		solver_time_ms: solver_result.time_ms if solver_result.has("time_ms") else 0,
+		"valid": errors.is_empty(),
+		"errors": errors,
+		"warnings": warnings,
+		"solvable": solvable,
+		"solver_result": solver_result,
+		"solver_nodes_explored": solver_result.nodes_explored if solver_result.has("nodes_explored") else 0,
+		"solver_time_ms": solver_result.time_ms if solver_result.has("time_ms") else 0,
 	}
 
 static func validate_all_levels(levels_path: String) -> Array[Dictionary]:

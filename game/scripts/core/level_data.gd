@@ -1,4 +1,5 @@
 extends Resource
+class_name LevelData
 
 ## Colorfolk - Bölüm Verisi
 ## Her bölüm bir veri dosyasıdır; çözücü ve bot testinden geçer.
@@ -38,7 +39,8 @@ func get_house_capacity(shape_type: String) -> int:
 	return HOUSE_SHAPES[shape_type].size()
 
 ## Bölüm verisini doğrula
-func validate() -> bool:
+## @param run_solver: Eğer true ise çözücü çalıştırıp çözülebilirliği test eder
+func validate(run_solver: bool = false) -> bool:
 	if grid_size.x < 6 or grid_size.y < 6:
 		push_error("Izgara en az 6x6 olmalı")
 		return false
@@ -76,12 +78,24 @@ func validate() -> bool:
 	if total_characters != total_house_cells:
 		push_warning("Karakter sayısı (%d) != Ev hücre sayısı (%d)" % [total_characters, total_house_cells])
 	
+	# Çözücü testi (isteğe bağlı)
+	if run_solver:
+		var solver_script = load("res://scripts/core/solver.gd")
+		if solver_script:
+			var solver = solver_script.new()
+			var result = solver.solve(self)
+			if not result.solvable:
+				push_error("Bölüm çözülemiyor! (nodes: %d, time: %.2fms)" % [result.nodes_explored, result.time_ms])
+				return false
+			print("Bölüm çözülebilir: %d hamle, %.2fms" % [result.solution.size(), result.time_ms])
+		else:
+			push_warning("Solver script not found, skipping solvability check")
+	
 	return true
 
 ## Basit test bölümü oluştur (M0 için)
-static func create_test_level() -> Resource:
-	var level = Resource.new()
-	level.script = load("res://scripts/core/level_data.gd")
+static func create_test_level() -> LevelData:
+	var level = LevelData.new()
 	level.level_index = 0
 	level.grid_size = Vector2i(6, 6)
 	level.color_count = 3

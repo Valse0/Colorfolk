@@ -6,11 +6,12 @@ extends RefCounted
 class_name BotStrategies
 
 ## Strateji türleri
-enum StrategyType:
-	RANDOM = 0
-	GREEDY = 1
-	SOLVER = 2
+enum StrategyType {
+	RANDOM = 0,
+	GREEDY = 1,
+	SOLVER = 2,
 	HEURISTIC = 3
+}
 
 ## Bot stratejisi sonucu
 class BotDecision:
@@ -80,7 +81,9 @@ static func greedy_bot_choose(simulation: Simulation) -> BotDecision:
 	# Önce yoldaki gruplar
 	for i in range(road_groups.size()):
 		var group = road_groups[i]
-		var score, reason = _evaluate_group_placement(simulation, group, houses, level_data)
+		var result = _evaluate_group_placement(simulation, group, houses, level_data)
+		var score = result[0]
+		var reason = result[1]
 		
 		if score > best_score:
 			best_score = score
@@ -90,7 +93,9 @@ static func greedy_bot_choose(simulation: Simulation) -> BotDecision:
 	# Sonra banktaki gruplar
 	for i in range(bank_groups.size()):
 		var group = bank_groups[i]
-		var score, reason = _evaluate_group_placement(simulation, group, houses, level_data)
+		var result = _evaluate_group_placement(simulation, group, houses, level_data)
+		var score = result[0]
+		var reason = result[1]
 		
 		if score > best_score:
 			best_score = score
@@ -237,12 +242,14 @@ static func solver_bot_choose(simulation: Simulation, lookahead_depth: int = 3) 
 	var best_reason = ""
 	
 	for move in valid_moves:
-		var score, reason = _minimax_evaluate(
+		var result = _minimax_evaluate(
 			simulation,
 			move,
 			lookahead_depth,
 			true  # maximizing player (bot)
 		)
+		var score = result[0]
+		var reason = result[1]
 		
 		if score > best_score:
 			best_score = score
@@ -304,7 +311,9 @@ static func _minimax_evaluate(simulation: Simulation, move: Dictionary, depth: i
 		var best_score = -inf
 		var best_reason = ""
 		for next_move in next_moves:
-			var child_score, child_reason = _minimax_evaluate(sim_copy, next_move, depth - 1, false)
+			var result = _minimax_evaluate(sim_copy, next_move, depth - 1, false)
+			var child_score = result[0]
+			var child_reason = result[1]
 			if child_score > best_score:
 				best_score = child_score
 				best_reason = child_reason
@@ -314,7 +323,8 @@ static func _minimax_evaluate(simulation: Simulation, move: Dictionary, depth: i
 		# Basit ortalama al
 		var total_score = 0.0
 		for next_move in next_moves:
-			var child_score, _ = _minimax_evaluate(sim_copy, next_move, depth - 1, true)
+			var result = _minimax_evaluate(sim_copy, next_move, depth - 1, true)
+			var child_score = result[0]
 			total_score += child_score
 		var avg_score = total_score / next_moves.size()
 		return [avg_score, "Expected value over %d moves" % next_moves.size()]
@@ -449,7 +459,10 @@ static func heuristic_bot_choose(simulation: Simulation) -> BotDecision:
 			count = group.remaining
 		
 		# 1. Temel yerleştirme potansiyeli (greedy ile aynı)
-		var placed, completed, affected = _simulate_group_placement(group, houses, level_data)
+		var result = _simulate_group_placement(group, houses, level_data)
+		var placed = result[0]
+		var completed = result[1]
+		var affected = result[2]
 		score += completed * 15.0  # Ev tamamlama çok önemli
 		score += placed * 2.0      # Yerleştirme de önemli
 		reasons.append("places=%d completes=%d" % [placed, completed])

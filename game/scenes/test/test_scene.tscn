@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid://b3qk7j9m8n2p1]
+[gd_scene load_steps=7 format=3 uid://b3qk7j9m8n2p1]
 
 [ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="1_game_manager"]
 [ext_resource type="Script" path="res://scripts/core/simulation.gd" id="2_simulation"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/test/test_main.gd" id="7_test_main"]
 [ext_resource type="Shader" path="res://shaders/character_shader.gdshader" id="8_char_shader"]
 [ext_resource type="Shader" path="res://shaders/house_shader.gdshader" id="9_house_shader"]
+[ext_resource type="Script" path="res://scripts/core/color_palette.gd" id="10_color_palette"]
+[ext_resource type="Script" path="res://scripts/test/game_test.gd" id="11_game_test"]
 
 [node name="TestScene" type="Node3D"]
 script = ExtResource("7_test_main")
@@ -48,6 +50,10 @@ houses = [{ "cells": [Vector2i(2, 2)], "color_index": 0, "id": 0, "shape_type": 
 initial_groups = [{ "color_index": 0, "count": 3 }, { "color_index": 1, "count": 4 }, { "color_index": 2, "count": 2 }]
 upcoming_groups = [{ "color_index": 0, "count": 2 }, { "color_index": 1, "count": 3 }, { "color_index": 2, "count": 4 }, { "color_index": 0, "count": 1 }, { "color_index": 1, "count": 2 }, { "color_index": 2, "count": 1 }]
 target_win_rate_first_try = 0.7
+
+[node name="ColorPalette" type="Resource" parent="." script = ExtResource("10_color_palette")]
+
+[node name="GameTest" type="Node" parent="." script = ExtResource("11_game_test")]
 
 [resource type="Environment" id="10_env"]
 background_mode = 2
