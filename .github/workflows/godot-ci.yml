@@ -51,10 +51,10 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: "latest"
+          accept-android-sdk-licenses: "yes"
 
       - name: Install Android SDK Platforms and NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" > /dev/null
 
       # ==================== VALIDATE PROJECT STRUCTURE ====================
