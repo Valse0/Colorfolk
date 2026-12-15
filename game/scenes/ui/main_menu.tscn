@@ -1,0 +1,74 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_main_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/background.png" id="2_bg"]
+
+[node name="MainMenu" type="Control"]
+script = ExtResource("1_main_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+texture = ExtResource("2_bg")
+stretch_mode = 2
+anchors_preset = 15
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+
+[node name="TitleLabel" type="Label" parent="."]
+text = "COLORFOLK"
+anchors_preset = 9
+offset_left = 40
+offset_top = 80
+offset_right = -40
+offset_bottom = 160
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_size = 72
+theme_override_font_color = Color(1, 1, 1)
+
+[node name="VersionLabel" type="Label" parent="."]
+text = "v0.1.0"
+anchors_preset = 7
+offset_left = 40
+offset_bottom = -40
+offset_right = 200
+offset_top = -40
+horizontal_alignment = 0
+vertical_alignment = 0
+theme_override_font_size = 18
+
+[node name="PlayButton" type="Button" parent="."]
+text = "PLAY"
+anchors_preset = 9
+offset_left = -100
+offset_top = -60
+offset_right = 100
+offset_bottom = 60
+theme_override_font_size = 36
+
+[node name="SettingsButton" type="Button" parent="."]
+text = "SETTINGS"
+anchors_preset = 9
+offset_left = -100
+offset_top = 20
+offset_right = 100
+offset_bottom = 100
+theme_override_font_size = 36
+
+[node name="CreditsButton" type="Button" parent="."]
+text = "CREDITS"
+anchors_preset = 9
+offset_left = -100
+offset_top = 100
+offset_right = 100
+offset_bottom = 140
+theme_override_font_size = 36
+
+[node name="AnimatedBackground" type="ColorRect" parent="."]
+color = Color(0.15, 0.15, 0.18, 1)
+anchors_preset = 15
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
