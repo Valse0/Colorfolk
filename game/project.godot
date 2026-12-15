@@ -1,0 +1,76 @@
+; Engine configuration file
+; This file is automatically edited by the Godot editor.
+; Manual edits might be lost if the file is parsed incorrectly.
+
+config_version = 5
+
+[application]
+
+run/main_scene = "res://scenes/test/test_scene.tscn"
+name = "Colorfolk"
+main_loop_type = "SceneTree"
+
+[rendering]
+
+rendering_method = "mobile"
+driver/driver_name = "GLES3"
+quality/shadows/shadow_atlas_size = 2048
+quality/filters/anisotropic_filter_level = 2
+environment/defaults/default_clear_color = Color(0.15, 0.15, 0.18, 1)
+
+[display]
+
+window/size/viewport_width = 720
+window/size/viewport_height = 1280
+window/size/resizable = true
+window/mode/window_mode = 0
+window/per_pixel_transparency/allowed = false
+
+[input]
+
+ui_up = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 82, "keycode": 82, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+ui_down = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 81, "keycode": 81, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+ui_left = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 80, "keycode": 80, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+ui_right = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 79, "keycode": 79, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+ui_select = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 40, "keycode": 40, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+ui_cancel = {
+	"deadzone": 0.5,
+	"events": [{"type": "Key", "physical_keycode": 41, "keycode": 41, "pressed": false, "echo": false}],
+	"strength": 1.0
+}
+
+[autoload]
+
+GameManager = "*res://scripts/core/game_manager.gd"
+
+[physics]
+
+common/physics_ticks_per_second = 60
+
+[scene_tree]
+
+main_loop_type = "SceneTree"
+
+[editor]
+
+main_run_args = ""
