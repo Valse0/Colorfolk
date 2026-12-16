@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/core/simulation.gd" id="1_simulation"]
-[ext_resource type="Script" path="res://scripts/core/level_data.gd" id="2_level_data"]
-[ext_resource type="Script" path="res://scripts/test/simulation_runner.gd" id="3_runner"]
+[ext_resource type="Script" path="res://scripts/test/simulation_runner.gd" id="1_runner"]
 
 [node name="MinimalTest" type="Node"]
-script = ExtResource("3_runner")
-
-[node name="Simulation" type="Node" parent="." script = ExtResource("1_simulation")]
-
-[node name="LevelData" type="Resource" parent="." script = ExtResource("2_level_data")]
-level_index = 0
-grid_size = Vector2i(6, 6)
-color_count = 3
-bank_slots = 4
-max_group_size = 8
-road_path = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(3, 5), Vector2i(2, 5), Vector2i(1, 5), Vector2i(0, 5), Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1)]
-houses = [{ "cells": [Vector2i(2, 2)], "color_index": 0, "id": 0, "shape_type": "kulube" }, { "cells": [Vector2i(3, 2), Vector2i(4, 2)], "color_index": 1, "id": 1, "shape_type": "ikiz_ev" }, { "cells": [Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3)], "color_index": 2, "id": 2, "shape_type": "sira_ev" }, { "cells": [Vector2i(2, 4), Vector2i(3, 4), Vector2i(3, 5)], "color_index": 0, "id": 3, "shape_type": "kose_ev" }, { "cells": [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)], "color_index": 1, "id": 4, "shape_type": "konak" }]
-initial_groups = [{ "color_index": 0, "count": 3 }, { "color_index": 1, "count": 4 }, { "color_index": 2, "count": 2 }]
-upcoming_groups = [{ "color_index": 0, "count": 2 }, { "color_index": 1, "count": 3 }, { "color_index": 2, "count": 4 }, { "color_index": 0, "count": 1 }, { "color_index": 1, "count": 2 }, { "color_index": 2, "count": 1 }]
-target_win_rate_first_try = 0.7
+script = ExtResource("1_runner")
