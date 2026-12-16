@@ -14,9 +14,9 @@ var _path_length: float = 0.0
 var _grid_size: Vector2i = Vector2i(6, 6)
 
 func create_road(path: Array[Vector2i], grid_size: Vector2i) -> void:
+	clear_road()
 	_road_path = path.duplicate()
 	_grid_size = grid_size
-	clear_road()
 	
 	if not road_tile_scene:
 		push_error("Road tile scene not assigned!")
