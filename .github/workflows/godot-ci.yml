@@ -80,6 +80,8 @@ jobs:
       - name: Verify Project Structure
         run: |
           cd ${{ env.PROJECT_PATH }}
+          mkdir -p assets
+          cp -a ../assets/models assets/
           echo "=== Project Files ==="
           find . -type f \( -name "*.gd" -o -name "*.tscn" -o -name "*.gdshader" -o -name "*.cfg" -o -name "*.tres" \) | head -30
           echo ""
