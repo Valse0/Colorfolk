@@ -139,9 +139,3 @@ static func validate(level: LevelData) -> Dictionary:
 		"solver_nodes_explored": solver_result.get("nodes_explored", 0),
 		"solver_time_ms": solver_result.get("time_ms", 0),
 	}
-
-static func push_error(msg: String) -> void:
-	push_error(msg)
-
-static func push_warning(msg: String) -> void:
-	push_warning(msg)
