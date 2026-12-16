@@ -442,22 +442,19 @@ func _can_group_place_any_in_state(group: Dictionary, state: SolverState) -> boo
 ## Deep duplicate state
 func _duplicate_state(state: SolverState) -> SolverState:
 	var new_state = SolverState.new()
-	new_state.road_groups = []
 	for g in state.road_groups:
 		new_state.road_groups.append(g.duplicate(true))
-	new_state.bank_groups = []
 	for g in state.bank_groups:
 		new_state.bank_groups.append(g.duplicate(true))
-	new_state.upcoming_groups = []
 	for g in state.upcoming_groups:
 		new_state.upcoming_groups.append(g.duplicate(true))
-	new_state.houses = []
 	for h in state.houses:
 		var nh = h.duplicate(true)
 		# cells array needs explicit duplicate
 		nh.cells = h.cells.duplicate()
 		new_state.houses.append(nh)
 	new_state.next_group_id = state.next_group_id
+	new_state.action_history = state.action_history.duplicate()
 	return new_state
 
 ## Search Algorithms
