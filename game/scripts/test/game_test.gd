@@ -4,16 +4,13 @@ class_name GameTest
 ## Colorfolk - Full Game Test
 ## Integration test for the complete game system.
 
-@onready var game_manager = GameManager.new()
+@onready var game_manager = get_node("/root/GameManager")
 
 func _ready() -> void:
 	game_manager.level_started.connect(_on_level_started)
 	game_manager.level_completed.connect(_on_level_completed)
 	game_manager.level_failed.connect(_on_level_failed)
 	game_manager.house_completed.connect(_on_house_completed)
-	
-	# Add as child to run
-	add_child(game_manager)
 	
 	# Start test
 	call_deferred("_run_tests")
