@@ -50,13 +50,16 @@ jobs:
           cd /tmp/godot
           wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
           unzip -q templates.tpz -d /tmp/godot/templates
-          cp -a /tmp/godot/templates/templates/. ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
+          # The tpz extracts directly to /tmp/godot/templates/ (not templates/templates/)
+          cp -a /tmp/godot/templates/. ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_release.apk
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_debug.apk
           ls -lh ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
           # Also copy to project directory for headless export
           mkdir -p ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}
-          cp -a /tmp/godot/templates/templates/. ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
+          cp -a /tmp/godot/templates/. ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
+          # Verify project templates were copied
+          ls -lh ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
 
       - name: Verify Export Templates
         run: |
