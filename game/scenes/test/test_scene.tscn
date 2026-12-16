@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid://b3qk7j9m8n2p1]
+[gd_scene load_steps=12 format=3 uid="uid://b3qk7j9m8n2p1"]
 
 [ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="1_game_manager"]
 [ext_resource type="Script" path="res://scripts/core/simulation.gd" id="2_simulation"]
@@ -22,7 +22,7 @@ projection = 1
 size = 8.0
 near = 0.1
 far = 100.0
-environment = ExtResource("10_env")
+environment = SubResource("10_env")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.7, 0.5, 0)
@@ -55,7 +55,7 @@ target_win_rate_first_try = 0.7
 
 [node name="GameTest" type="Node" parent="." script = ExtResource("11_game_test")]
 
-[resource type="Environment" id="10_env"]
+[sub_resource type="Environment" id="10_env"]
 background_mode = 2
 background_sky = SubResource("10_sky")
 background_energy = 0.5
