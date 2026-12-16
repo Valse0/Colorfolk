@@ -69,6 +69,10 @@ func _create_placeholder_meshes() -> void:
 	
 	character_mesh.character_mesh = char_mesh
 	character_mesh.max_characters = 32
+	character_mesh._setup_multi_mesh()
+	
+	# Test sahnesi için hafif yol döşemesi.
+	road_manager.road_tile_scene = _create_road_placeholder_scene()
 	
 	# Ev placeholder scene'leri oluştur
 	_create_house_placeholder_scenes()
@@ -114,7 +118,16 @@ func _create_house_placeholder_scenes() -> void:
 			win_instance.position = Vector3(wp.x, 0.4, wp.y)
 			root.add_child(win_instance)
 		
-		house_manager.house_scenes[shape_name] = root
+		var packed_scene = PackedScene.new()
+		for child in root.get_children():
+			child.owner = root
+		var pack_error = packed_scene.pack(root)
+		if pack_error == OK:
+			for color_index in range(8):
+				house_manager._house_model_cache["%s_%d" % [shape_name, color_index]] = packed_scene
+		else:
+			push_error("Placeholder house scene could not be packed: %s" % shape_name)
+		root.free()
 
 func _get_window_positions(shape_name: String, size: Vector2i) -> Array[Vector2]:
 	var positions = []
