@@ -63,14 +63,14 @@ func solve(level) -> SolverResult:
 		return result
 	
 	# Run search
-	var solution_path = _search(initial_state)
+	var solution_path: Array[int] = _search(initial_state)
 	
-	result.solvable = solution_path != null
-	if solution_path != null:
+	result.solvable = not solution_path.is_empty()
+	if result.solvable:
 		result.solution = solution_path
 	result.nodes_explored = nodes_explored
 	result.time_ms = Time.get_ticks_msec() - start_time
-	result.max_depth = solution_path.size() if solution_path else 0
+	result.max_depth = solution_path.size()
 	
 	return result
 
@@ -227,7 +227,7 @@ func _hash_state(state: SolverState) -> String:
 	
 	# House states (only filled_cells and completed matter, id order is fixed)
 	for h in state.houses:
-		parts.append("H%d_%d" % [h.filled_cells, h.completed])
+		parts.append("H%d_%d" % [h.filled_cells, int(h.completed)])
 	
 	return ",".join(parts)
 
@@ -248,7 +248,7 @@ func _mark_visited(state: SolverState) -> void:
 ## Get all valid actions from current state
 ## Returns array of action codes: 0,1,2 for road; -1,-2,... for bank
 func _get_valid_actions(state: SolverState) -> Array[int]:
-	var actions = []
+	var actions: Array[int] = []
 	
 	# Road actions (can send any road group, but front-first is optimal)
 	# Kural 38: Yoldaki gruplar için mantık sırası yol sırasıdır: öndeki grup önce bakar.
@@ -464,7 +464,7 @@ func _duplicate_state(state: SolverState) -> SolverState:
 ## Search Algorithms
 
 ## Main search entry point - uses BFS for optimal solution
-func _search(initial_state):
+func _search(initial_state) -> Array[int]:
 	# Use BFS with heuristic ordering for optimal (shortest) solution
 	# Queue elements: [state, priority]
 	var queue = []
@@ -574,7 +574,7 @@ func _order_actions_heuristic(state: SolverState, actions: Array[int]) -> Array[
 	# Sort by score (lower is better)
 	scored.sort_custom(func(a, b): return a.score - b.score)
 	
-	var ordered = []
+	var ordered: Array[int] = []
 	for s in scored:
 		ordered.append(s.action)
 	
