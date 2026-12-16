@@ -1,4 +1,5 @@
 extends MultiMeshInstance3D
+class_name CharacterMultiMesh
 
 ## Colorfolk - Karakter Çizimi (MultiMeshInstance3D)
 ## 32 karakter tek draw call ile çizilir.
