@@ -52,6 +52,16 @@ jobs:
           test -s ~/.local/share/godot/export_templates/4.5.2.stable/android_debug.apk
           ls -lh ~/.local/share/godot/export_templates/4.5.2.stable/
 
+      - name: Install Export Templates into Project
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless --path . --install-templates 2>&1 | tee install_templates.log
+          echo "Exit code: ${PIPESTATUS[0]}"
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            cat install_templates.log
+            exit 1
+          fi
+
       # ==================== SETUP ANDROID SDK (Manual) ====================
       - name: Install Android SDK
         run: |
