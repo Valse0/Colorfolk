@@ -227,6 +227,22 @@ jobs:
             exit 1
           fi
 
+      - name: Report GDScript errors seen during export (visible inventory)
+        if: always()
+        run: |
+          LOG="${{ env.PROJECT_PATH }}/android_build.log"
+          test -f "$LOG" || exit 0
+          COUNT=$(grep -c "SCRIPT ERROR" "$LOG" || true)
+          if [ "${COUNT}" -gt 0 ]; then
+            echo "::warning title=GDScript errors::${COUNT} script error(s) in the export log. These scripts are outside the tested M1 path; see docs/DEVIR.md (Bilinen sorunlar)."
+            {
+              echo "## GDScript hataları (export logu)"
+              echo '```'
+              grep -A1 "SCRIPT ERROR" "$LOG" | grep -v '^--$'
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Verify APK
         run: |
           cd ${{ env.PROJECT_PATH }}
