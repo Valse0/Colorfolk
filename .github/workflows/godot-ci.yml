@@ -42,9 +42,11 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/4.5.2.stable
           cd /tmp/godot
           wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
-          unzip -q templates.tpz -d templates
-          mv templates/* ~/.local/share/godot/export_templates/4.5.2.stable/
-          ls -la ~/.local/share/godot/export_templates/4.5.2.stable/
+          unzip -q templates.tpz -d /tmp/godot/templates
+          cp -a /tmp/godot/templates/templates/. ~/.local/share/godot/export_templates/4.5.2.stable/
+          test -s ~/.local/share/godot/export_templates/4.5.2.stable/android_release.apk
+          test -s ~/.local/share/godot/export_templates/4.5.2.stable/android_debug.apk
+          ls -lh ~/.local/share/godot/export_templates/4.5.2.stable/
 
       # ==================== SETUP ANDROID SDK (Manual) ====================
       - name: Install Android SDK
