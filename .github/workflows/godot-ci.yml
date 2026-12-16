@@ -79,8 +79,12 @@ jobs:
           find assets/models -name "*.glb" | head -20
 
       # ==================== HEADLESS VALIDATION TESTS ====================
+      - name: Import and Parse Godot Project
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless --editor --path . --quit
+
       - name: Run Minimal Logic Test (Headless)
-        continue-on-error: true
         run: |
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
@@ -92,7 +96,6 @@ jobs:
           fi
 
       - name: Run Full Visual Test (Headless)
-        continue-on-error: true
         run: |
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
