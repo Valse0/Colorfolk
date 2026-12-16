@@ -1,4 +1,5 @@
 extends Node3D
+class_name HouseManager
 
 ## Colorfolk - Ev Yöneticisi (Görsel)
 ## Evleri yerleştirir, renk geçişlerini ve tamamlama animasyonlarını yönetir.
