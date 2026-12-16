@@ -123,8 +123,8 @@ static func validate(level: LevelData) -> Dictionary:
 	var solver_result = {}
 	if errors.is_empty():
 		var solver = Solver.new()
-		var result = solver.solve(level, 5000)
-		solvable = result.success
+		var result = solver.solve(level)
+		solvable = result.solvable
 		solver_result = result
 		
 		if not solvable:
