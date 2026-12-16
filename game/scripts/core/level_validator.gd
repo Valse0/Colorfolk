@@ -78,7 +78,6 @@ static func validate(level: LevelData) -> Dictionary:
 		# This is checked during house placement
 	
 	# Check groups
-	var total_chars = 0
 	for group in level.initial_groups:
 		if group.color_index < 0 or group.color_index >= level.color_count:
 			push_error("Initial group has invalid color index: %d" % group.color_index)
@@ -114,7 +113,8 @@ static func validate(level: LevelData) -> Dictionary:
 	for house in level.houses:
 		color_counts[house.color_index] -= house.cells.size()
 	
-	for color, balance in color_counts:
+	for color in color_counts:
+		var balance = color_counts[color]
 		if balance != 0:
 			push_warning("Color %d imbalance: %d" % [color, balance])
 	
@@ -131,13 +131,13 @@ static func validate(level: LevelData) -> Dictionary:
 			push_warning("Level may be unsolvable (solver could not find solution)")
 	
 	return {
-		valid: errors.is_empty(),
-		errors: errors,
-		warnings: warnings,
-		solvable: solvable,
-		solver_result: solver_result,
-		solver_nodes_explored: solver_result.get("nodes_explored", 0),
-		solver_time_ms: solver_result.get("time_ms", 0),
+		"valid": errors.is_empty(),
+		"errors": errors,
+		"warnings": warnings,
+		"solvable": solvable,
+		"solver_result": solver_result,
+		"solver_nodes_explored": solver_result.get("nodes_explored", 0),
+		"solver_time_ms": solver_result.get("time_ms", 0),
 	}
 
 static func push_error(msg: String) -> void:
