@@ -178,6 +178,8 @@ jobs:
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
           mkdir -p builds/android
+          cp "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH}" debug.keystore
+          test -s debug.keystore
           timeout 300s godot --headless --verbose --path . --export-debug "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
           status=${PIPESTATUS[0]}
           echo "Exit code: ${status}"
