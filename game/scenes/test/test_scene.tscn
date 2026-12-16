@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b3qk7j9m8n2p1"]
+[gd_scene load_steps=11 format=3 uid="uid://b3qk7j9m8n2p1"]
 
 [ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="1_game_manager"]
 [ext_resource type="Script" path="res://scripts/characters/character_multi_mesh.gd" id="4_character_multi_mesh"]
@@ -7,8 +7,11 @@
 [ext_resource type="Script" path="res://scripts/test/test_main.gd" id="7_test_main"]
 [ext_resource type="Shader" path="res://shaders/character_shader.gdshader" id="8_char_shader"]
 [ext_resource type="Shader" path="res://shaders/house_shader.gdshader" id="9_house_shader"]
-[ext_resource type="Script" path="res://scripts/core/color_palette.gd" id="10_color_palette"]
 [ext_resource type="Script" path="res://scripts/test/game_test.gd" id="11_game_test"]
+
+[sub_resource type="Sky" id="10_sky"]
+radiance_size = 0
+uniform_color = Color(0.2, 0.25, 0.3)
 
 [sub_resource type="Environment" id="10_env"]
 background_mode = 2
@@ -19,10 +22,6 @@ fog_mode = 1
 fog_density = 0.02
 fog_light_color = Color(0.6, 0.7, 0.8)
 fog_light_energy = 0.5
-
-[sub_resource type="Sky" id="10_sky"]
-radiance_size = 0
-uniform_color = Color(0.2, 0.25, 0.3)
 
 [node name="TestScene" type="Node3D"]
 script = ExtResource("7_test_main")
@@ -48,7 +47,5 @@ light_shadow_max_distance = 50.0
 [node name="HouseManager" type="Node3D" parent="." script = ExtResource("5_house_manager")]
 
 [node name="CharacterMultiMesh" type="MultiMeshInstance3D" parent="." script = ExtResource("4_character_multi_mesh")]
-
-[node name="ColorPalette" type="Resource" parent="." script = ExtResource("10_color_palette")]
 
 [node name="GameTest" type="Node" parent="." script = ExtResource("11_game_test")]
