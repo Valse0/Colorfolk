@@ -43,9 +43,9 @@ jobs:
 
       - name: Download Export Templates
         run: |
-          # Godot 4.5.2 version string: 4.5.2.stable.6ce3de25a
-          # Export templates directory should match the version prefix
-          GODOT_VERSION_DIR="4.5.2.stable"
+          # Godot 4.5.2 version string: 4.5.2.stable.official.6ce3de25a
+          # Export templates directory MUST match the version prefix (without commit hash)
+          GODOT_VERSION_DIR="4.5.2.stable.official"
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}
           cd /tmp/godot
           wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
@@ -56,17 +56,25 @@ jobs:
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_debug.apk
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_source.zip
           ls -lh ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
+          # Copy only Android templates to project directory for headless export
+          mkdir -p ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}
+          cp /tmp/godot/templates/templates/android_debug.apk ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
+          cp /tmp/godot/templates/templates/android_release.apk ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
+          ls -lh ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
 
       - name: Verify Export Templates
         run: |
-          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable"
+          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable.official"
           test -s "${TEMPLATE_DIR}/android_debug.apk"
           test -s "${TEMPLATE_DIR}/android_release.apk"
           echo "Godot Android export templates verified:"
           ls -lh "${TEMPLATE_DIR}/android_debug.apk" "${TEMPLATE_DIR}/android_release.apk"
-          echo "Global Android export templates verified."
-
-      # Standard APK templates are installed globally above; Gradle project template is not used.
+          # Also verify project templates
+          PROJECT_TEMPLATE_DIR="${{ env.PROJECT_PATH }}/.godot/export_templates/4.5.2.stable.official"
+          test -s "${PROJECT_TEMPLATE_DIR}/android_debug.apk"
+          test -s "${PROJECT_TEMPLATE_DIR}/android_release.apk"
+          echo "Project Android export templates verified:"
+          ls -lh "${PROJECT_TEMPLATE_DIR}/android_debug.apk" "${PROJECT_TEMPLATE_DIR}/android_release.apk"
 
 
       # ==================== SETUP ANDROID SDK (Manual) ====================
