@@ -4,9 +4,9 @@ class_name TestMain
 ## Colorfolk - M0/M1 Görünüm ve Entegrasyon Testi
 ## Test sahnesini başlatır ve sistemleri birbirine bağlar.
 
-@onready var road_manager = get_node("RoadManager")
-@onready var house_manager = get_node("HouseManager")
-@onready var character_mesh = get_node("CharacterMultiMesh")
+@onready var road_manager: RoadManager = get_node("RoadManager") as RoadManager
+@onready var house_manager: HouseManager = get_node("HouseManager") as HouseManager
+@onready var character_mesh: CharacterMultiMesh = get_node("CharacterMultiMesh") as CharacterMultiMesh
 var simulation
 var level_data
 var color_palette
