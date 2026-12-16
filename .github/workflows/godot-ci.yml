@@ -24,13 +24,11 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      # ==================== CHECKOUT ====================
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      # ==================== SETUP GODOT ====================
       - name: Download Godot 4.5.2
         run: |
           mkdir -p /tmp/godot
@@ -43,24 +41,17 @@ jobs:
 
       - name: Download Export Templates
         run: |
-          # Godot 4.5.2 version string: 4.5.2.stable.official.6ce3de25a
-          # Export templates directory MUST match the version prefix (without commit hash)
           GODOT_VERSION_DIR="4.5.2.stable.official"
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}
+          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION_DIR}"
+          mkdir -p "${TEMPLATE_DIR}" /tmp/godot/templates
           cd /tmp/godot
           wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
           unzip -q templates.tpz -d /tmp/godot/templates
-          # Godot .tpz archive contains a top-level templates/ directory.
-          cp -a /tmp/godot/templates/templates/. ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
-          test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_release.apk
-          test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_debug.apk
-          test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_source.zip
-          ls -lh ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
-          # Copy only Android templates to project directory for headless export
-          mkdir -p ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}
-          cp /tmp/godot/templates/templates/android_debug.apk ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
-          cp /tmp/godot/templates/templates/android_release.apk ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
-          ls -lh ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
+          cp -a /tmp/godot/templates/templates/. "${TEMPLATE_DIR}/"
+          test -s "${TEMPLATE_DIR}/android_release.apk"
+          test -s "${TEMPLATE_DIR}/android_debug.apk"
+          test -s "${TEMPLATE_DIR}/android_source.zip"
+          ls -lh "${TEMPLATE_DIR}/"
 
       - name: Verify Export Templates
         run: |
@@ -69,18 +60,9 @@ jobs:
           test -s "${TEMPLATE_DIR}/android_release.apk"
           echo "Godot Android export templates verified:"
           ls -lh "${TEMPLATE_DIR}/android_debug.apk" "${TEMPLATE_DIR}/android_release.apk"
-          # Also verify project templates
-          PROJECT_TEMPLATE_DIR="${{ env.PROJECT_PATH }}/.godot/export_templates/4.5.2.stable.official"
-          test -s "${PROJECT_TEMPLATE_DIR}/android_debug.apk"
-          test -s "${PROJECT_TEMPLATE_DIR}/android_release.apk"
-          echo "Project Android export templates verified:"
-          ls -lh "${PROJECT_TEMPLATE_DIR}/android_debug.apk" "${PROJECT_TEMPLATE_DIR}/android_release.apk"
 
-
-      # ==================== SETUP ANDROID SDK (Manual) ====================
       - name: Install Android SDK
         run: |
-          # Install Android SDK manually to avoid action compatibility issues
           ANDROID_SDK_ROOT="${HOME}/android-sdk"
           mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools"
           cd /tmp
@@ -108,7 +90,6 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
 
-      # ==================== VALIDATE PROJECT STRUCTURE ====================
       - name: Verify Project Structure
         run: |
           cd ${{ env.PROJECT_PATH }}
@@ -121,7 +102,6 @@ jobs:
           find assets/models -name "*.glb" | wc -l
           find assets/models -name "*.glb" | head -20
 
-      # ==================== HEADLESS VALIDATION TESTS ====================
       - name: Import and Parse Godot Project
         run: |
           cd ${{ env.PROJECT_PATH }}
@@ -163,7 +143,6 @@ jobs:
             exit 1
           fi
 
-      # ==================== VERIFY ASSET LOADING ====================
       - name: Verify GLB Asset Loading
         run: |
           set -o pipefail
@@ -176,7 +155,6 @@ jobs:
             exit 1
           fi
 
-      # ==================== PYTHON VALIDATION (Reference) ====================
       - name: Run Python Logic Validation (Reference)
         run: |
           set -o pipefail
@@ -189,7 +167,6 @@ jobs:
             exit 1
           fi
 
-      # ==================== BUILD ANDROID APK ====================
       - name: Build Android APK
         run: |
           set -o pipefail
@@ -220,7 +197,6 @@ jobs:
           fi
           unzip -l "$APK" | head -20
 
-      # ==================== UPLOAD ARTIFACTS ====================
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -242,7 +218,6 @@ jobs:
             ${{ env.PROJECT_PATH }}/android_build.log
           retention-days: 7
 
-      # ==================== SUMMARY ====================
       - name: Build Summary
         if: success()
         run: |
@@ -256,7 +231,7 @@ jobs:
           echo "- Python reference validation"
           echo ""
           echo "### Artifacts:"
-          echo "- Android APK: \`builds/android/colorfolk.apk\`"
+          echo "- Android APK: `builds/android/colorfolk.apk`"
           echo ""
           echo "### Next Steps (M1):"
           echo "1. Solver + Bot Test infrastructure"
@@ -269,7 +244,7 @@ jobs:
         run: |
           echo "## ❌ Colorfolk Build Failed"
           echo ""
-          echo "Check the logs in the \`test-logs\` artifact for details."
+          echo "Check the logs in the `test-logs` artifact for details."
           echo "Common issues:"
           echo "- Scene loading errors (check .tscn files)"
           echo "- Script parse errors (check .gd files)"
