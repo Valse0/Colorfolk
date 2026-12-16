@@ -35,7 +35,7 @@ environment = SubResource("10_env")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.7, 0.5, 0)
-light_color = Color(1, 0.95, 0.85)
+light_color = Color(1, 0.95, 0.85, 1.0)
 light_energy = 1.5
 light_shadow_enabled = true
 light_shadow_max_distance = 50.0
