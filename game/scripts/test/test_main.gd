@@ -11,7 +11,6 @@ var simulation
 var level_data
 var color_palette
 @onready var camera = %Camera3D
-@onready var game_test = %GameTest
 
 ## Test durumu
 var _test_running: bool = false
