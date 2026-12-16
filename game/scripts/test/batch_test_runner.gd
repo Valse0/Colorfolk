@@ -63,25 +63,28 @@ func _init() -> void:
 
 
 ## Ana fonksiyon: Tüm testleri koştur
-func run_all_tests() -> Dictionary:
+func run_all_tests(levels_override: Array = [], strategies_override: Array = []) -> Dictionary:
 	_start_time = Time.get_ticks_msec() / 1000.0
 	_results = {}
 	_completed_tests = 0
 	
 	# Levellerı hazırla
-	var levels = _prepare_levels()
+	var levels = levels_override if levels_override.size() > 0 else _prepare_levels()
 	if levels.is_empty():
 		push_error("No levels to test!")
 		return _create_final_report()
 	
+	# Stratejileri belirle
+	var strategies = strategies_override if strategies_override.size() > 0 else strategies_to_test
+	
 	# Toplam test sayısını hesapla
-	_test_count = levels.size() * strategies_to_test.size() * runs_per_level_per_strategy
+	_test_count = levels.size() * strategies.size() * runs_per_level_per_strategy
 	test_started.emit(_test_count)
 	
 	if print_progress:
 		print("=== Batch Test Started ===")
 		print("Levels: %d, Strategies: %d, Runs per combo: %d" % [
-			levels.size(), strategies_to_test.size(), runs_per_level_per_strategy
+			levels.size(), strategies.size(), runs_per_level_per_strategy
 		])
 		print("Total tests: %d" % _test_count)
 		print("")
@@ -91,9 +94,9 @@ func run_all_tests() -> Dictionary:
 		_results[str(level.level_index)] = {}
 		
 		# Her strateji için
-		for strategy_type in strategies_to_test:
+		for strategy_type in strategies:
 			var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
-			var strat_name = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strategy_type))
+			var strat_name = BotStrategiesClass.get_strategy_name(strategy_type)
 			_results[str(level.level_index)][strat_name] = {
 				"runs": [],
 				"summary": {}
@@ -192,15 +195,15 @@ func _calculate_summaries() -> void:
 			var end_reasons = {}
 			
 			for run in runs:
-				if run.won:
+				if run["won"]:
 					wins += 1
-				total_moves += run.total_moves
-				total_duration += run.duration_seconds
-				total_max_bank += run.max_bank_usage
-				total_stars += run.stars
-				total_completion_ratio += run.completion_ratio
+				total_moves += run["total_moves"]
+				total_duration += run["duration_seconds"]
+				total_max_bank += run["max_bank_usage"]
+				total_stars += run["stars"]
+				total_completion_ratio += run["completion_ratio"]
 				
-				var reason = run.end_reason
+				var reason = run["end_reason"]
 				end_reasons[reason] = end_reasons.get(reason, 0) + 1
 			
 			_results[level_key][strat_key]["summary"] = {
@@ -279,21 +282,21 @@ func _save_csv_report(base_name: String) -> void:
 			var runs = _results[level_key][strat_key]["runs"]
 			for run in runs:
 				var row = "%d,%s,%d,%s,%s,%d,%.3f,%d,%d,%.3f,%d,%d,%d,%.3f,%s" % [
-					run.level_index,
-					run.strategy,
-					run.run_index,
-					"true" if run.won else "false",
-					run.end_reason,
-					run.total_moves,
-					run.duration_seconds,
-					run.max_bank_usage,
-					run.bank_slots,
-					run.bank_usage_ratio,
-					run.stars,
-					run.completed_houses,
-					run.total_houses,
-					run.completion_ratio,
-					run.detail.replace(",", ";").replace("\n", " ")
+					run["level_index"],
+					run["strategy"],
+					run["run_index"],
+					"true" if run["won"] else "false",
+					run["end_reason"],
+					run["total_moves"],
+					run["duration_seconds"],
+					run["max_bank_usage"],
+					run["bank_slots"],
+					run["bank_usage_ratio"],
+					run["stars"],
+					run["completed_houses"],
+					run["total_houses"],
+					run["completion_ratio"],
+					run["detail"].replace(",", ";").replace("\n", " ")
 				]
 				file.store_line(row)
 	
@@ -457,7 +460,15 @@ func _format_summary(report: Dictionary) -> String:
 	
 	var summary = report.summary
 	var sorted_strats = summary.keys()
-	sorted_strats.sort_custom(self, "_sort_summary_by_win_rate")
+	sorted_strats.sort_custom(func(a: String, b: String) -> int:
+		var s_a = summary[a]
+		var s_b = summary[b]
+		var wr_a = s_a.avg_win_rate if s_a else 0.0
+		var wr_b = s_b.avg_win_rate if s_b else 0.0
+		if wr_a > wr_b: return -1
+		elif wr_a < wr_b: return 1
+		return 0
+	)
 	
 	for strat in sorted_strats:
 		var s = summary[strat]
@@ -468,12 +479,6 @@ func _format_summary(report: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func _sort_summary_by_win_rate(a: String, b: String) -> int:
-	var summary = _results  # Bu fonksiyon _format_summary içinde çağrılır
-	# Basit karşılaştırma
-	return 0
-
-
 ## Belirli bir level için zorluk analizi (zorluk eğrisi için)
 func analyze_level_difficulty(level: Resource) -> Dictionary:
 	# Her stratejiyi birkaç kez koştur, win rate'e bak
@@ -481,7 +486,7 @@ func analyze_level_difficulty(level: Resource) -> Dictionary:
 	
 	for strategy_type in strategies_to_test:
 		var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
-		var strat_name = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strategy_type))
+		var strat_name = BotStrategiesClass.get_strategy_name(strategy_type)
 		var runs = _bot_runner.run_level(level, 5, strategy_type)  # 5 koşma yeterli
 		
 		var wins = 0
@@ -489,10 +494,10 @@ func analyze_level_difficulty(level: Resource) -> Dictionary:
 		var total_bank = 0
 		
 		for run in runs:
-			if run.won:
+			if run["won"]:
 				wins += 1
-			total_moves += run.total_moves
-			total_bank += run.max_bank_usage
+			total_moves += run["total_moves"]
+			total_bank += run["max_bank_usage"]
 		
 		difficulty_data[strat_name] = {
 			"win_rate": wins / runs.size() if runs.size() > 0 else 0.0,

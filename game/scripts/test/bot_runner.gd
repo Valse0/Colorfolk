@@ -42,7 +42,7 @@ func _init() -> void:
 
 
 ## Ana fonksiyon: Tek bir level'ı belirli sayıda kez oyna
-func run_level(level: Resource, runs: int = 1, strategy_override: int = -1) -> Array[Dictionary]:
+func run_level(level: Resource, runs: int = 1, strategy_override: int = -1):
 	var results = []
 	
 	for run_idx in range(runs):
@@ -62,7 +62,7 @@ func _run_single_game(level: Resource, run_index: int, strategy_override: int) -
 	# Strateji seç
 	var strat_type = strategy_override if strategy_override >= 0 else strategy_type
 	var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
-	_strategy_func = BotStrategiesClass.get_strategy(BotStrategiesClass.StrategyType(strat_type))
+	_strategy_func = BotStrategiesClass.get_strategy(strat_type)
 	
 	# Metrikleri sıfırla
 	_step_count = 0
@@ -80,7 +80,7 @@ func _run_single_game(level: Resource, run_index: int, strategy_override: int) -
 	game_result.duration_seconds = end_time - _start_time
 	game_result.run_index = run_index
 	game_result.level_index = level.level_index
-	game_result.strategy = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strat_type))
+	game_result.strategy = BotStrategiesClass.get_strategy_name(strat_type)
 	game_result.max_bank_usage = _max_bank_usage
 	game_result.total_moves = _step_count
 	game_result.move_sequence = _move_sequence.duplicate() if track_move_sequence else []
@@ -249,7 +249,8 @@ func _calculate_stars(max_bank_used: int, bank_slots: int) -> int:
 func set_strategy(new_strategy_type: int) -> void:
 	strategy_type = new_strategy_type
 	var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
-	_strategy_func = BotStrategiesClass.get_strategy(BotStrategiesClass.BotStrategyType(new_strategy_type))
+	# Pass integer directly since enum values are integers
+	_strategy_func = BotStrategiesClass.get_strategy(new_strategy_type)
 
 
 ## Mevcut metrikleri al (canlı izleme için)

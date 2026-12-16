@@ -53,9 +53,9 @@ func test_bot_strategies() -> void:
 	
 	# Test strategy factory
 	for i in range(4):
-		var strat = BotStrategiesClass.get_strategy(BotStrategiesClass.StrategyType(i))
+		var strat = BotStrategiesClass.get_strategy(i)
 		assert(strat != null)
-		var name = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(i))
+		var name = BotStrategiesClass.get_strategy_name(i)
 		print("Strategy %d: %s" % [i, name])
 	
 	print("✓ Bot Strategies test passed")
@@ -86,7 +86,7 @@ func test_bot_runner() -> void:
 			assert(result.has("total_moves"))
 			assert(result.has("max_bank_usage"))
 			assert(result.has("stars"))
-			assert(result.strategy == BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strat_type)))
+			assert(result.strategy == BotStrategiesClass.get_strategy_name(strat_type))
 			print("  %s Run %d: won=%s, moves=%d, bank=%d, stars=%d, reason=%s" % [
 				result.strategy, i, result.won, result.total_moves, result.max_bank_usage, result.stars, result.end_reason
 			])
@@ -106,14 +106,14 @@ func test_batch_runner_small() -> void:
 	var BatchTestRunnerClass = load("res://scripts/test/batch_test_runner.gd")
 	var batch_runner = BatchTestRunnerClass.new()
 	var LevelDataClass = load("res://scripts/core/level_data.gd")
-	batch_runner.levels_to_test = [LevelDataClass.create_test_level()]
-	batch_runner.strategies_to_test = [0, 1, 3]  # Random, Greedy, Heuristic
+	var test_levels = [LevelDataClass.create_test_level()]
+	var test_strategies = [0, 1, 3]  # Random, Greedy, Heuristic
 	batch_runner.runs_per_level_per_strategy = 2
 	batch_runner.max_steps_per_game = 100
 	batch_runner.print_progress = true
 	batch_runner.output_directory = "user://test_results/"
 	
-	var report = batch_runner.run_all_tests()
+	var report = batch_runner.run_all_tests(test_levels, test_strategies)
 	
 	assert(report.completed == true)
 	assert(report.total_tests_run > 0)
@@ -123,16 +123,16 @@ func test_batch_runner_small() -> void:
 	for strat in ["RandomBot", "GreedyBot", "HeuristicBot"]:
 		assert(report.results["0"].has(strat))
 		var summary = report.results["0"][strat]["summary"]
-		assert(summary.total_runs == 2)
+		assert(summary["total_runs"] == 2)
 		print("  %s: win_rate=%.1f%%, avg_moves=%.1f, avg_bank=%.1f, avg_stars=%.2f" % [
-			strat, summary.win_rate * 100, summary.avg_moves, summary.avg_max_bank_usage, summary.avg_stars
+			strat, summary["win_rate"] * 100, summary["avg_moves"], summary["avg_max_bank_usage"], summary["avg_stars"]
 		])
 	
 	# Test difficulty analysis
 	var difficulty = batch_runner.analyze_level_difficulty(LevelDataClass.create_test_level())
 	assert(difficulty.has("difficulty_score"))
 	assert(difficulty.has("strategy_performance"))
-	print("  Difficulty: %.3f (%s)" % [difficulty.difficulty_score, difficulty.estimated_difficulty_tier])
+	print("  Difficulty: %.3f (%s)" % [difficulty["difficulty_score"], difficulty["estimated_difficulty_tier"]])
 	
 	print("✓ Batch Test Runner test passed")
 
@@ -175,16 +175,16 @@ func test_report_generation() -> void:
 	var analysis = report_gen.generate_report_from_file(latest)
 	
 	assert(analysis.has("analysis"))
-	assert(analysis.analysis.has("strategy_comparison"))
-	assert(analysis.analysis.has("level_difficulty"))
-	assert(analysis.analysis.has("difficulty_curve"))
-	assert(analysis.analysis.has("failure_patterns"))
-	assert(analysis.analysis.has("bank_usage_analysis"))
-	assert(analysis.analysis.has("move_efficiency"))
-	assert(analysis.analysis.has("statistical_significance"))
+	assert(analysis["analysis"].has("strategy_comparison"))
+	assert(analysis["analysis"].has("level_difficulty"))
+	assert(analysis["analysis"].has("difficulty_curve"))
+	assert(analysis["analysis"].has("failure_patterns"))
+	assert(analysis["analysis"].has("bank_usage_analysis"))
+	assert(analysis["analysis"].has("move_efficiency"))
+	assert(analysis["analysis"].has("statistical_significance"))
 	
-	print("  Analysis keys: %s" % analysis.analysis.keys())
-	print("  Strategy ranking: %s" % analysis.analysis.strategy_comparison.ranking)
-	print("  Report saved to: %s" % analysis.report_path)
+	print("  Analysis keys: %s" % analysis["analysis"].keys())
+	print("  Strategy ranking: %s" % analysis["analysis"]["strategy_comparison"]["ranking"])
+	print("  Report saved to: %s" % analysis["report_path"])
 	
 	print("✓ Report Generation test passed")

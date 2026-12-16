@@ -52,7 +52,7 @@ static func random_bot_choose(simulation) -> BotDecision:
 	
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
-	var choice = rng.choose_array(valid_moves)
+	var choice = valid_moves.pick_random()
 	
 	return BotDecision.new(
 		choice["type"],
@@ -166,7 +166,7 @@ static func _evaluate_group_placement(simulation, group: Dictionary, houses: Arr
 
 
 ## Statik yardımcı: yol pozisyonundan görünen evler (simülasyondan kopyalanmış)
-static func _get_visible_houses_from_road_static(road_pos: Vector2i, houses: Array[Dictionary], level_data) -> Array[Dictionary]:
+static func _get_visible_houses_from_road_static(road_pos: Vector2i, houses, level_data):
 	var visible = []
 	var line = _get_line_for_road_pos_static(road_pos, level_data)
 	
@@ -193,7 +193,7 @@ static func _get_visible_houses_from_road_static(road_pos: Vector2i, houses: Arr
 	return unique
 
 
-static func _get_line_for_road_pos_static(road_pos: Vector2i, level_data) -> Array[Vector2i]:
+static func _get_line_for_road_pos_static(road_pos: Vector2i, level_data):
 	var line = []
 	var x = road_pos.x
 	var y = road_pos.y

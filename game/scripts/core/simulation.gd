@@ -56,16 +56,16 @@ func initialize(level: Resource) -> void:
 	for group in level.upcoming_groups:
 		upcoming_groups.append(group.duplicate())
 
-func get_road_groups() -> Array[Dictionary]:
+func get_road_groups():
 	return road_groups.duplicate()
 
-func get_bank_groups() -> Array[Dictionary]:
+func get_bank_groups():
 	return bank_groups.duplicate()
 
-func get_upcoming_groups() -> Array[Dictionary]:
+func get_upcoming_groups():
 	return upcoming_groups.duplicate()
 
-func get_houses() -> Array[Dictionary]:
+func get_houses():
 	return houses.duplicate()
 
 ## Ana simülasyon adımı - bir grup gönderildiğinde çağrılır
@@ -174,7 +174,7 @@ func _process_group_lap(group: Dictionary) -> Dictionary:
 
 ## Yol pozisyonu için içeri doğru çizgiyi al (Tint Town tarzı)
 ## Her yol pozisyonundan ızgara boyuna/kabonuna doğru bir çizgi çeker
-func _get_line_for_road_pos(road_pos: Vector2i) -> Array[Vector2i]:
+func _get_line_for_road_pos(road_pos: Vector2i):
 	var line = []
 	var x = road_pos.x
 	var y = road_pos.y
@@ -198,7 +198,7 @@ func _get_line_for_road_pos(road_pos: Vector2i) -> Array[Vector2i]:
 	return line
 
 ## Yol pozisyonundan görünen evleri bul (çizgi boyunca, en yakın önce)
-func _get_visible_houses_from_road(road_pos: Vector2i) -> Array[Dictionary]:
+func _get_visible_houses_from_road(road_pos: Vector2i):
 	var visible = []
 	var line = _get_line_for_road_pos(road_pos)
 	

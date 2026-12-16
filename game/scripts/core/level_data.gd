@@ -98,48 +98,68 @@ static func create_test_level():
 	var LevelDataClass = load("res://scripts/core/level_data.gd")
 	var level = Resource.new()
 	level.script = LevelDataClass
-	level.level_index = 0
-	level.grid_size = Vector2i(6, 6)
-	level.color_count = 3
-	level.bank_slots = 4
-	level.max_group_size = 8
+	
+	# Use set() for dynamic property assignment to avoid typed array issues
+	level.set("level_index", 0)
+	level.set("grid_size", Vector2i(6, 6))
+	level.set("color_count", 3)
+	level.set("bank_slots", 4)
+	level.set("max_group_size", 8)
 	
 	# Basit bir yol döngüsü (6x6 ızgara etrafında)
-	level.road_path = [
-		Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
-		Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5),
-		Vector2i(4, 5), Vector2i(3, 5), Vector2i(2, 5), Vector2i(1, 5), Vector2i(0, 5),
-		Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1)
-	]
+	var road_path: Array[Vector2i] = []
+	road_path.append(Vector2i(0, 0))
+	road_path.append(Vector2i(1, 0))
+	road_path.append(Vector2i(2, 0))
+	road_path.append(Vector2i(3, 0))
+	road_path.append(Vector2i(4, 0))
+	road_path.append(Vector2i(5, 0))
+	road_path.append(Vector2i(5, 1))
+	road_path.append(Vector2i(5, 2))
+	road_path.append(Vector2i(5, 3))
+	road_path.append(Vector2i(5, 4))
+	road_path.append(Vector2i(5, 5))
+	road_path.append(Vector2i(4, 5))
+	road_path.append(Vector2i(3, 5))
+	road_path.append(Vector2i(2, 5))
+	road_path.append(Vector2i(1, 5))
+	road_path.append(Vector2i(0, 5))
+	road_path.append(Vector2i(0, 4))
+	road_path.append(Vector2i(0, 3))
+	road_path.append(Vector2i(0, 2))
+	road_path.append(Vector2i(0, 1))
+	level.set("road_path", road_path)
 	
 	# 5 ev - farklı şekillerde
-	level.houses = [
-		{"id": 0, "cells": [Vector2i(2, 2)], "color_index": 0, "shape_type": "kulube"},
-		{"id": 1, "cells": [Vector2i(3, 2), Vector2i(4, 2)], "color_index": 1, "shape_type": "ikiz_ev"},
-		{"id": 2, "cells": [Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3)], "color_index": 2, "shape_type": "sira_ev"},
-		{"id": 3, "cells": [Vector2i(2, 4), Vector2i(3, 4), Vector2i(3, 5)], "color_index": 0, "shape_type": "kose_ev"},
-		{"id": 4, "cells": [Vector2i(1, 2), Vector2i(2, 2), Vector2i(1, 3), Vector2i(2, 3)], "color_index": 1, "shape_type": "konak"},
-	]
+	var houses: Array[Dictionary] = []
+	houses.append({"id": 0, "cells": [Vector2i(2, 2)], "color_index": 0, "shape_type": "kulube"})
+	houses.append({"id": 1, "cells": [Vector2i(3, 2), Vector2i(4, 2)], "color_index": 1, "shape_type": "ikiz_ev"})
+	houses.append({"id": 2, "cells": [Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3)], "color_index": 2, "shape_type": "sira_ev"})
+	houses.append({"id": 3, "cells": [Vector2i(2, 4), Vector2i(3, 4), Vector2i(3, 5)], "color_index": 0, "shape_type": "kose_ev"})
+	houses.append({"id": 4, "cells": [Vector2i(1, 2), Vector2i(2, 2), Vector2i(1, 3), Vector2i(2, 3)], "color_index": 1, "shape_type": "konak"})
+	level.set("houses", houses)
 	
 	# Overlap düzelt - konak için farklı konum
-	level.houses[4].cells = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]
+	var houses_copy = level.get("houses")
+	houses_copy[4].cells = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]
+	level.set("houses", houses_copy)
 	
 	# Başlangıç grupları (yoldaki 3 sıra)
-	level.initial_groups = [
-		{"color_index": 0, "count": 3},
-		{"color_index": 1, "count": 4},
-		{"color_index": 2, "count": 2},
-	]
+	var initial_groups: Array[Dictionary] = []
+	initial_groups.append({"color_index": 0, "count": 3})
+	initial_groups.append({"color_index": 1, "count": 4})
+	initial_groups.append({"color_index": 2, "count": 2})
+	level.set("initial_groups", initial_groups)
 	
 	# Sıradaki gruplar
-	level.upcoming_groups = [
-		{"color_index": 0, "count": 2},
-		{"color_index": 1, "count": 3},
-		{"color_index": 2, "count": 4},
-		{"color_index": 0, "count": 1},
-		{"color_index": 1, "count": 2},
-		{"color_index": 2, "count": 1},
-	]
+	var upcoming_groups: Array[Dictionary] = []
+	upcoming_groups.append({"color_index": 0, "count": 2})
+	upcoming_groups.append({"color_index": 1, "count": 3})
+	upcoming_groups.append({"color_index": 2, "count": 4})
+	upcoming_groups.append({"color_index": 0, "count": 1})
+	upcoming_groups.append({"color_index": 1, "count": 2})
+	upcoming_groups.append({"color_index": 2, "count": 1})
+	level.set("upcoming_groups", upcoming_groups)
 	
-	level.target_win_rate_first_try = 0.7
+	level.set("target_win_rate_first_try", 0.7)
 	return level

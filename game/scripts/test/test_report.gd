@@ -15,7 +15,7 @@ signal chart_data_ready(chart_type: String, data: Dictionary)
 
 
 ## Ana fonksiyon: En son batch test sonucunu analiz et ve rapor üret
-func generate_latest_report() -> Dictionary:
+func generate_latest_report() :
 	var latest_file = _find_latest_json_report()
 	if not latest_file:
 		push_error("No JSON report found in %s" % input_directory)
@@ -25,7 +25,7 @@ func generate_latest_report() -> Dictionary:
 
 
 ## Belirli bir JSON dosyasından rapor üret
-func generate_report_from_file(json_path: String) -> Dictionary:
+func generate_report_from_file(json_path: String) :
 	var file = FileAccess.open(json_path, FileAccess.READ)
 	if not file:
 		push_error("Could not open report file: %s" % json_path)
@@ -34,17 +34,18 @@ func generate_report_from_file(json_path: String) -> Dictionary:
 	var json_text = file.get_as_text()
 	file.close()
 	
-	var parse_result = JSON.parse_string(json_text)
-	if parse_result.error != OK:
-		push_error("JSON parse error: %s" % parse_result.error_message)
+	var data = JSON.parse_string(json_text)
+	# JSON.parse_string returns the parsed data directly in Godot 4
+	# If parsing fails, it returns null and pushes an error
+	if data == null:
+		push_error("JSON parse error")
 		return {"error": "Parse error"}
 	
-	var data = parse_result
 	return generate_report(data)
 
 
 ## Parse edilmiş JSON verisinden rapor üret
-func generate_report(data: Dictionary) -> Dictionary:
+func generate_report(data: Dictionary) :
 	var metadata = data.get("metadata", {})
 	var results = data.get("results", {})
 	
@@ -85,7 +86,7 @@ func generate_report(data: Dictionary) -> Dictionary:
 
 
 ## Strateji karşılaştırma analizi
-func _analyze_strategies(results: Dictionary) -> Dictionary:
+func _analyze_strategies(results: Dictionary) :
 	var strategy_stats = {}
 	
 	for level_key in results:
@@ -149,7 +150,7 @@ func _analyze_strategies(results: Dictionary) -> Dictionary:
 
 
 ## Seviye zorluk analizi
-func _analyze_level_difficulty(results: Dictionary) -> Dictionary:
+func _analyze_level_difficulty(results: Dictionary) :
 	var level_stats = {}
 	
 	for level_key in results:
@@ -216,7 +217,7 @@ func _analyze_level_difficulty(results: Dictionary) -> Dictionary:
 	}
 
 
-func _get_difficulty_tier(score: float) -> String:
+func _get_difficulty_tier(score: float) :
 	if score < 0.15: return "Tutorial"
 	if score < 0.3: return "Easy"
 	if score < 0.45: return "Medium"
@@ -225,7 +226,7 @@ func _get_difficulty_tier(score: float) -> String:
 	return "Master"
 
 
-func _find_extreme_level(level_stats: Dictionary, easiest: bool) -> Dictionary:
+func _find_extreme_level(level_stats: Dictionary, easiest: bool) :
 	var best_key = ""
 	var best_score = 2.0 if easiest else -1.0
 	
@@ -245,7 +246,7 @@ func _find_extreme_level(level_stats: Dictionary, easiest: bool) -> Dictionary:
 
 
 ## Zorluk eğrisi verisi (grafik için)
-func _generate_difficulty_curve_data(results: Dictionary) -> Array[Dictionary]:
+func _generate_difficulty_curve_data(results: Dictionary) :
 	var curve = []
 	
 	for level_key in results:
@@ -277,7 +278,7 @@ func _generate_difficulty_curve_data(results: Dictionary) -> Array[Dictionary]:
 
 
 ## Başarısızlık patern analizi
-func _analyze_failure_patterns(results: Dictionary) -> Dictionary:
+func _analyze_failure_patterns(results: Dictionary) :
 	var failure_reasons = {}
 	var failure_by_strategy = {}
 	var failure_by_level = {}
@@ -323,7 +324,7 @@ func _analyze_failure_patterns(results: Dictionary) -> Dictionary:
 
 
 ## Bank kullanım analizi
-func _analyze_bank_usage(results: Dictionary) -> Dictionary:
+func _analyze_bank_usage(results: Dictionary) :
 	var bank_usage_by_strategy = {}
 	var bank_usage_by_level = {}
 	var overflow_events = 0
@@ -368,7 +369,7 @@ func _analyze_bank_usage(results: Dictionary) -> Dictionary:
 		strategy_stats[strat_key] = {
 			"avg_max_bank": _mean(data.values),
 			"avg_bank_ratio": _mean(data.ratios),
-			"max_bank_seen": max(data.values) if data.values else 0,
+			"max_bank_seen": _max_array(data.values) if data.values else 0,
 			"overflow_count": data.overflows,
 			"overflow_rate": data.overflows / data.values.size() if data.values.size() > 0 else 0.0,
 		}
@@ -382,7 +383,7 @@ func _analyze_bank_usage(results: Dictionary) -> Dictionary:
 
 
 ## Hamle verimliliği analizi
-func _analyze_move_efficiency(results: Dictionary) -> Dictionary:
+func _analyze_move_efficiency(results: Dictionary) :
 	var efficiency_by_strategy = {}
 	var moves_vs_win = []  # {moves, won, strategy}
 	
@@ -419,9 +420,9 @@ func _analyze_move_efficiency(results: Dictionary) -> Dictionary:
 			"avg_moves_overall": _mean(data.all_moves),
 			"avg_moves_winning": _mean(data.winning_moves) if data.winning_moves else 0,
 			"avg_moves_losing": _mean(data.losing_moves) if data.losing_moves else 0,
-			"min_moves": min(data.all_moves) if data.all_moves else 0,
-			"max_moves": max(data.all_moves) if data.all_moves else 0,
-			"move_efficiency": _mean(data.winning_moves) / max(_mean(data.all_moves), 1) if data.winning_moves else 0,
+			"min_moves": _min_array(data.all_moves) if data.all_moves else 0,
+			"max_moves": _max_array(data.all_moves) if data.all_moves else 0,
+			"move_efficiency": _mean(data.winning_moves) / _max(_mean(data.all_moves), 1) if data.winning_moves else 0,
 		}
 	
 	# Kazanma için optimal hamle sayısı tahmini (solver bot kazananları)
@@ -445,7 +446,7 @@ func _analyze_move_efficiency(results: Dictionary) -> Dictionary:
 	}
 
 
-func _calculate_moves_win_correlation(data: Array[Dictionary]) -> float:
+func _calculate_moves_win_correlation(data: Array[Dictionary]) :
 	if data.size() < 2:
 		return 0.0
 	
@@ -459,7 +460,7 @@ func _calculate_moves_win_correlation(data: Array[Dictionary]) -> float:
 
 
 ## İstatistiksel anlamlılık testleri
-func _calculate_statistical_significance(results: Dictionary) -> Dictionary:
+func _calculate_statistical_significance(results: Dictionary) :
 	# Stratejiler arası win rate farkı için basit t-test benzeri karşılaştırma
 	var strategies = []
 	for level_key in results:
@@ -510,7 +511,7 @@ func _calculate_statistical_significance(results: Dictionary) -> Dictionary:
 	}
 
 
-func _pooled_standard_error(a: Array[float], b: Array[float]) -> float:
+func _pooled_standard_error(a: Array[float], b: Array[float]) :
 	var var_a = _variance(a)
 	var var_b = _variance(b)
 	var n_a = a.size()
@@ -522,7 +523,7 @@ func _pooled_standard_error(a: Array[float], b: Array[float]) -> float:
 	return sqrt((var_a / n_a) + (var_b / n_b))
 
 
-func _approximate_p_value(t: float, df: int) -> float:
+func _approximate_p_value(t: float, df: int) :
 	# Basit normal dağılım yaklaşımı (büyük df için)
 	# Daha doğru için t-dağılımı gerekir ama bu yeterli
 	if t > 3.0: return 0.001
@@ -534,7 +535,7 @@ func _approximate_p_value(t: float, df: int) -> float:
 
 
 ## İstatistik yardımcı fonksiyonları
-func _mean(arr: Array) -> float:
+func _mean(arr: Array) :
 	if arr.is_empty():
 		return 0.0
 	var sum = 0.0
@@ -543,7 +544,7 @@ func _mean(arr: Array) -> float:
 	return sum / arr.size()
 
 
-func _variance(arr: Array) -> float:
+func _variance(arr: Array) :
 	if arr.size() <= 1:
 		return 0.0
 	var m = _mean(arr)
@@ -553,11 +554,11 @@ func _variance(arr: Array) -> float:
 	return sum_sq / (arr.size() - 1)
 
 
-func _stddev(arr: Array) -> float:
+func _stddev(arr: Array) :
 	return sqrt(_variance(arr))
 
 
-func _correlation(x: Array[float], y: Array[float]) -> float:
+func _correlation(x: Array[float], y: Array[float]) :
 	if x.size() != y.size() or x.size() < 2:
 		return 0.0
 	
@@ -582,7 +583,7 @@ func _correlation(x: Array[float], y: Array[float]) -> float:
 
 
 ## JSON analizi kaydet
-func _save_analysis_json(base_name: String, analysis: Dictionary) -> void:
+func _save_analysis_json(base_name: String, analysis: Dictionary) :
 	var file_path = "%s%s_analysis.json" % [output_directory, base_name]
 	var file = FileAccess.open(file_path, FileAccess.WRITE)
 	
@@ -593,7 +594,7 @@ func _save_analysis_json(base_name: String, analysis: Dictionary) -> void:
 
 
 ## Markdown raporu kaydet
-func _save_analysis_markdown(base_name: String, analysis: Dictionary) -> void:
+func _save_analysis_markdown(base_name: String, analysis: Dictionary) :
 	var file_path = "%s%s.md" % [output_directory, base_name]
 	var file = FileAccess.open(file_path, FileAccess.WRITE)
 	
@@ -681,53 +682,53 @@ func _save_analysis_markdown(base_name: String, analysis: Dictionary) -> void:
 	lines.append("")
 	
 	# Bank Usage
-	var bank = analysis.bank_usage_analysis
+	var bank = analysis["bank_usage_analysis"]
 	lines.append("## Bank Usage Analysis")
 	lines.append("")
 	lines.append("| Strategy | Avg Max Bank | Avg Ratio | Max Seen | Overflows | Overflow Rate |")
 	lines.append("|----------|--------------|-----------|----------|-----------|---------------|")
-	for strat in bank.by_strategy:
-		var bs = bank.by_strategy[strat]
+	for strat in bank["by_strategy"]:
+		var bs = bank["by_strategy"][strat]
 		lines.append("| %s | %.2f | %.2f | %d | %d | %.1f%% |" % [
 			strat,
-			bs.avg_max_bank,
-			bs.avg_bank_ratio,
-			bs.max_bank_seen,
-			bs.overflow_count,
-			bs.overflow_rate * 100,
+			bs["avg_max_bank"],
+			bs["avg_bank_ratio"],
+			bs["max_bank_seen"],
+			bs["overflow_count"],
+			bs["overflow_rate"] * 100,
 		])
 	lines.append("")
 	lines.append("**Total Overflow Events:** %d" % bank.total_overflow_events)
 	lines.append("")
 	
 	# Move Efficiency
-	var efficiency = analysis.move_efficiency
+	var efficiency = analysis["move_efficiency"]
 	lines.append("## Move Efficiency")
 	lines.append("")
 	lines.append("| Strategy | Avg Moves (All) | Avg Moves (Win) | Avg Moves (Loss) | Efficiency |")
 	lines.append("|----------|-----------------|-----------------|------------------|------------|")
-	for strat in efficiency.by_strategy:
-		var es = efficiency.by_strategy[strat]
+	for strat in efficiency["by_strategy"]:
+		var es = efficiency["by_strategy"][strat]
 		lines.append("| %s | %.1f | %.1f | %.1f | %.3f |" % [
 			strat,
-			es.avg_moves_overall,
-			es.avg_moves_winning,
-			es.avg_moves_losing,
-			es.move_efficiency,
+			es["avg_moves_overall"],
+			es["avg_moves_winning"],
+			es["avg_moves_losing"],
+			es["move_efficiency"],
 		])
 	lines.append("")
 	
 	# Statistical Significance
-	var stats = analysis.statistical_significance
+	var stats = analysis["statistical_significance"]
 	lines.append("## Statistical Significance (Pairwise)")
 	lines.append("")
 	lines.append("| Comparison | Mean Diff | t-stat | p-value | Significant (p<0.05) |")
 	lines.append("|------------|-----------|--------|---------|---------------------|")
-	for comp in stats.pairwise_comparisons:
-		var c = stats.pairwise_comparisons[comp]
+	for comp in stats["pairwise_comparisons"]:
+		var c = stats["pairwise_comparisons"][comp]
 		lines.append("| %s vs %s | %+.3f | %.2f | %.4f | %s |" % [
-			c.strategy_a, c.strategy_b, c.mean_diff, c.t_statistic, c.p_value,
-			"✓" if c.significant_at_05 else "✗"
+			c["strategy_a"], c["strategy_b"], c["mean_diff"], c["t_statistic"], c["p_value"],
+			"✓" if c["significant_at_05"] else "✗"
 		])
 	lines.append("")
 	
@@ -754,7 +755,7 @@ func _save_analysis_markdown(base_name: String, analysis: Dictionary) -> void:
 
 
 ## Grafik verilerini kaydet (frontend/grafik kütüphanesi için)
-func _save_chart_data(base_name: String, analysis: Dictionary) -> void:
+func _save_chart_data(base_name: String, analysis: Dictionary) :
 	var file_path = "%s%s_charts.json" % [output_directory, base_name]
 	var file = FileAccess.open(file_path, FileAccess.WRITE)
 	
@@ -820,7 +821,7 @@ func _save_chart_data(base_name: String, analysis: Dictionary) -> void:
 
 
 ## Birden fazla raporu karşılaştır (A/B testi, versiyon karşılaştırması)
-func compare_reports(report_paths: Array[String]) -> Dictionary:
+func compare_reports(report_paths: Array[String]) :
 	var comparisons = {}
 	
 	for path in report_paths:
@@ -872,14 +873,14 @@ func compare_reports(report_paths: Array[String]) -> Dictionary:
 
 
 ## Helper functions for chart data
-static func _build_chart_data_strategies(source: Dictionary, value_key: String) -> Array[Dictionary]:
+static func _build_chart_data_strategies(source: Dictionary, value_key: String) :
 	var result = []
 	for strat in source:
 		result.append({"x": strat, "y": source[strat][value_key]})
 	return result
 
 
-static func _build_chart_data_strategies_filtered(source: Dictionary, value_key: String, min_value: float) -> Array[Dictionary]:
+static func _build_chart_data_strategies_filtered(source: Dictionary, value_key: String, min_value: float) :
 	var result = []
 	for strat in source:
 		var val = source[strat][value_key]
@@ -888,14 +889,14 @@ static func _build_chart_data_strategies_filtered(source: Dictionary, value_key:
 	return result
 
 
-static func _build_chart_data_failure_reasons(top_reasons: Array[Dictionary]) -> Array[Dictionary]:
+static func _build_chart_data_failure_reasons(top_reasons: Array[Dictionary]) :
 	var result = []
 	for r in top_reasons:
 		result.append({"label": r.reason, "value": r.count})
 	return result
 
 
-static func _build_curve_data(curve: Array[Dictionary], key: String) -> Array[Dictionary]:
+static func _build_curve_data(curve: Array[Dictionary], key: String) :
 	var result = []
 	for c in curve:
 		result.append({"x": c.level_index, "y": c[key] * 100})
@@ -903,7 +904,7 @@ static func _build_curve_data(curve: Array[Dictionary], key: String) -> Array[Di
 
 
 ## Find latest JSON report in input directory
-func _find_latest_json_report() -> String:
+func _find_latest_json_report() :
 	var dir = DirAccess.open(input_directory)
 	if not dir:
 		return ""
@@ -928,3 +929,28 @@ func _find_latest_json_report() -> String:
 	)
 	
 	return "%s%s" % [input_directory, files[0]]
+
+
+## Helper functions for array operations
+static func _max_array(arr: Array):
+	if arr.is_empty():
+		return 0
+	var max_val = arr[0]
+	for val in arr:
+		if val > max_val:
+			max_val = val
+	return max_val
+
+
+static func _min_array(arr: Array):
+	if arr.is_empty():
+		return 0
+	var min_val = arr[0]
+	for val in arr:
+		if val < min_val:
+			min_val = val
+	return min_val
+
+
+static func _max(a: float, b: float) -> float:
+	return a if a > b else b
