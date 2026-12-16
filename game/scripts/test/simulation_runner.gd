@@ -1,9 +1,11 @@
 extends Node
 
-@onready var simulation = %Simulation
-@onready var level_data = %LevelData
+var simulation
+var level_data
 
 func _ready() -> void:
+	simulation = load("res://scripts/core/simulation.gd").new()
+	level_data = load("res://scripts/core/level_data.gd").create_test_level()
 	print("=== Colorfolk Minimal Test ===")
 	
 	# Initialize simulation
