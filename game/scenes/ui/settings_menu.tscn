@@ -1,0 +1,145 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings_menu"]
+[ext_resource type="Script" path="res://scripts/core/save_system.gd" id="2_save_system"]
+
+[node name="SettingsMenu" type="Control"]
+script = ExtResource("1_settings_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+color = Color(0.1, 0.1, 0.15, 0.95)
+anchors_preset = 15
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+
+[node name="TitleLabel" type="Label" parent="."]
+text = "SETTINGS"
+anchors_preset = 9
+offset_left = 40
+offset_top = 40
+offset_right = -40
+offset_bottom = 80
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_size = 48
+
+[node name="VersionLabel" type="Label" parent="."]
+text = "v0.1.0"
+anchors_preset = 7
+offset_left = 40
+offset_bottom = -40
+offset_right = 200
+offset_top = -40
+horizontal_alignment = 0
+vertical_alignment = 0
+theme_override_font_size = 18
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+anchors_preset = 15
+offset_left = 40
+offset_top = 120
+offset_right = -40
+offset_bottom = -120
+
+[node name="SettingsContainer" type="VBoxContainer" parent="ScrollContainer"]
+separation = 20
+
+[node name="AudioSection" type="VBoxContainer" parent="SettingsContainer"]
+separation = 15
+
+[node name="AudioTitle" type="Label" parent="AudioSection"]
+text = "AUDIO"
+theme_override_font_size = 24
+theme_override_font_color = Color(0.8, 0.8, 1)
+
+[node name="MusicSlider" type="HSlider" parent="AudioSection"]
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.7
+custom_minimum_size = Vector2(0, 40)
+
+[node name="MusicLabel" type="Label" parent="AudioSection"]
+text = "Music Volume"
+theme_override_font_size = 18
+
+[node name="SfxSlider" type="HSlider" parent="AudioSection"]
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.8
+custom_minimum_size = Vector2(0, 40)
+
+[node name="SfxLabel" type="Label" parent="AudioSection"]
+text = "Sound Effects Volume"
+theme_override_font_size = 18
+
+[node name="UiSlider" type="HSlider" parent="AudioSection"]
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.9
+custom_minimum_size = Vector2(0, 40)
+
+[node name="UiLabel" type="Label" parent="AudioSection"]
+text = "UI Volume"
+theme_override_font_size = 18
+
+[node name="GameplaySection" type="VBoxContainer" parent="SettingsContainer"]
+separation = 15
+
+[node name="GameplayTitle" type="Label" parent="GameplaySection"]
+text = "GAMEPLAY"
+theme_override_font_size = 24
+theme_override_font_color = Color(0.8, 0.8, 1)
+
+[node name="LanguageDropdown" type="OptionButton" parent="GameplaySection"]
+items = ["English", "Turkish", "German", "French", "Spanish"]
+custom_minimum_size = Vector2(0, 40)
+
+[node name="LanguageLabel" type="Label" parent="GameplaySection"]
+text = "Language"
+theme_override_font_size = 18
+
+[node name="TutorialCheckbox" type="CheckButton" parent="GameplaySection"]
+text = "Show Tutorial"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="ReducedMotionCheckbox" type="CheckButton" parent="GameplaySection"]
+text = "Reduced Motion"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="HapticCheckbox" type="CheckButton" parent="GameplaySection"]
+text = "Haptic Feedback"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="BackButton" type="Button" parent="."]
+text = "BACK"
+anchors_preset = 1
+offset_left = 40
+offset_bottom = -40
+offset_right = 180
+offset_top = -80
+theme_override_font_size = 24
+
+[node name="ResetButton" type="Button" parent="."]
+text = "RESET PROGRESS"
+anchors_preset = 2
+offset_right = -40
+offset_bottom = -40
+offset_left = -180
+offset_top = -80
+theme_override_font_size = 18
+
+[node name="VersionLabel" type="Label" parent="."]
+text = "v0.1.0"
+anchors_preset = 6
+offset_left = 40
+offset_bottom = -20
+offset_right = 200
+offset_top = -20
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_size = 14
