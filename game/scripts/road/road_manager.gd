@@ -24,7 +24,8 @@ func create_road(path: Array[Vector2i], grid_size: Vector2i) -> void:
 	
 	var grid_center = Vector3(grid_size.x * 0.5 - 0.5, 0, grid_size.y * 0.5 - 0.5)
 	
-	for i, cell in enumerate(_road_path):
+	for i in range(_road_path.size()):
+		var cell = _road_path[i]
 		var tile = road_tile_scene.instantiate()
 		tile.name = "RoadTile_%d" % i
 		
