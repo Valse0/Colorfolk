@@ -56,11 +56,11 @@ func start_level(level_index: int) -> void:
 	
 	# Validate level
 	var validation = level_validator.validate(current_level)
-	if not validation.valid:
-		push_error("Level %d validation failed: %s" % [level_index, validation.errors])
+	if not validation.get("valid", false):
+		push_error("Level %d validation failed: %s" % [level_index, validation.get("errors", [])])
 		return
 	
-	if not validation.solvable:
+	if not validation.get("solvable", false):
 		push_warning("Level %d may not be solvable" % level_index)
 	
 	# Initialize simulation
@@ -153,4 +153,4 @@ func is_level_solvable() -> bool:
 	if not current_level:
 		return false
 	var validation = level_validator.validate(current_level)
-	return validation.solvable
+	return validation.get("solvable", false)
