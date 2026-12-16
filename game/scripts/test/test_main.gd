@@ -57,14 +57,15 @@ func _create_placeholder_meshes() -> void:
 	
 	# Basit karakter geometrisi (gövde + baş)
 	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box = BoxMesh.new()
 	box.size = Vector3(0.3, 0.5, 0.3)
 	var sphere = SphereMesh.new()
 	sphere.radius = 0.2
 	sphere.height = 0.25
 	
-	st.append_from(box, 0)
-	st.append_from(sphere, 0)
+	st.append_from(box, 0, Transform3D.IDENTITY)
+	st.append_from(sphere, 0, Transform3D.IDENTITY.translated(Vector3(0, 0.35, 0))
 	st.commit(char_mesh)
 	
 	character_mesh.character_mesh = char_mesh
@@ -94,9 +95,10 @@ func _create_house_placeholder_scenes() -> void:
 		# Temel ev yapısı
 		var mesh = ArrayMesh.new()
 		var st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var box = BoxMesh.new()
 		box.size = Vector3(size.x, 0.8, size.y)
-		st.append_from(box, 0)
+		st.append_from(box, 0, Transform3D.IDENTITY)
 		st.commit(mesh)
 		
 		var mesh_instance = MeshInstance3D.new()
@@ -105,12 +107,14 @@ func _create_house_placeholder_scenes() -> void:
 		
 		# Pencereler (köşelerde küçük küpler)
 		var window_positions = _get_window_positions(shape_name, size)
-		for i, wp in enumerate(window_positions):
+		for i in range(window_positions.size()):
+			var wp = window_positions[i]
 			var win_mesh = ArrayMesh.new()
 			var win_st = SurfaceTool.new()
+			win_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var win_box = BoxMesh.new()
 			win_box.size = Vector3(0.15, 0.3, 0.15)
-			win_st.append_from(win_box, 0)
+			win_st.append_from(win_box, 0, Transform3D.IDENTITY)
 			win_st.commit(win_mesh)
 			
 			var win_instance = MeshInstance3D.new()
