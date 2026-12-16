@@ -78,6 +78,21 @@ func _create_placeholder_meshes() -> void:
 	# Ev placeholder scene'leri oluştur
 	_create_house_placeholder_scenes()
 
+func _create_road_placeholder_scene() -> PackedScene:
+	var root = Node3D.new()
+	var tile_mesh = MeshInstance3D.new()
+	var box = BoxMesh.new()
+	box.size = Vector3(1.0, 0.12, 1.0)
+	tile_mesh.mesh = box
+	root.add_child(tile_mesh)
+	tile_mesh.owner = root
+	var packed = PackedScene.new()
+	var error = packed.pack(root)
+	root.free()
+	if error != OK:
+		push_error("Placeholder road scene could not be packed")
+	return packed
+
 func _create_house_placeholder_scenes() -> void:
 	var shapes = {
 		"kulube": Vector2i(1, 1),
@@ -195,8 +210,8 @@ func _adjust_camera() -> void:
 func _place_initial_groups_visual() -> void:
 	# Simülasyondaki yoldaki grupları görselleştir
 	var road_groups = simulation.get_road_groups()
-	for i, group in enumerate(road_groups):
-		_visualize_group_on_road(group, i)
+	for i in range(road_groups.size()):
+		_visualize_group_on_road(road_groups[i], i)
 
 func _visualize_group_on_road(group: Dictionary, road_index: int) -> void:
 	var color = color_palette.get_character_color(group.color_index)
@@ -268,7 +283,8 @@ func _update_visual_after_simulation() -> void:
 func _visualize_bank_groups() -> void:
 	var bank_groups = simulation.get_bank_groups()
 	print("Bank grupları: %d" % bank_groups.size())
-	for i, group in enumerate(bank_groups):
+	for i in range(bank_groups.size()):
+		var group = bank_groups[i]
 		print("  Bank[%d]: color=%d, count=%d" % [i, group.color_index, group.count])
 
 func _on_house_completed(house_id: int) -> void:
