@@ -52,7 +52,7 @@ func _finalize() -> void:
 	pass
 
 func _idle(delta: float) -> bool:
-	return false  # Stop the main loop after one iteration
+	return true  # MainLoop._idle returns true to request application shutdown
 
 func _print_state(sim) -> void:
 	var road_groups = sim.get_road_groups()
