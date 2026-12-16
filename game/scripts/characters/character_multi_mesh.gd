@@ -23,7 +23,6 @@ func _ready() -> void:
 	
 func _setup_multi_mesh() -> void:
 	if not character_mesh:
-		push_error("Character mesh not assigned!")
 		return
 	
 	multimesh = MultiMesh.new()
