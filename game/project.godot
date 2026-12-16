@@ -12,8 +12,8 @@ main_loop_type = "SceneTree"
 
 [rendering]
 
-rendering_method = "mobile"
-driver/driver_name = "GLES3"
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 quality/shadows/shadow_atlas_size = 2048
 quality/filters/anisotropic_filter_level = 2
 environment/defaults/default_clear_color = Color(0.15, 0.15, 0.18, 1)
