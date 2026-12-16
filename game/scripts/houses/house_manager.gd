@@ -88,7 +88,7 @@ func create_house(house_data: Dictionary) -> void:
 
 func _setup_house_materials(house_node: Node3D, color_index: int) -> void:
 	# ColorPalette'ten renkleri al
-	var palette = get_tree().current_scene.get_node_or_null("ColorPalette")
+	var palette = get_parent().get("color_palette")
 	if not palette:
 		return
 	
