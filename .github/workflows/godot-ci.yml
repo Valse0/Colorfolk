@@ -41,7 +41,7 @@ jobs:
 
       - name: Download Export Templates
         run: |
-          GODOT_VERSION_DIR="4.5.2.stable.official"
+          GODOT_VERSION_DIR="4.5.2.stable"
           TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION_DIR}"
           mkdir -p "${TEMPLATE_DIR}" /tmp/godot/templates
           cd /tmp/godot
@@ -55,7 +55,7 @@ jobs:
 
       - name: Verify Export Templates
         run: |
-          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable.official"
+          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable"
           test -s "${TEMPLATE_DIR}/android_debug.apk"
           test -s "${TEMPLATE_DIR}/android_release.apk"
           echo "Godot Android export templates verified:"
@@ -231,7 +231,7 @@ jobs:
           echo "- Python reference validation"
           echo ""
           echo "### Artifacts:"
-          echo "- Android APK: `builds/android/colorfolk.apk`"
+          echo "- Android APK: builds/android/colorfolk.apk"
           echo ""
           echo "### Next Steps (M1):"
           echo "1. Solver + Bot Test infrastructure"
@@ -244,7 +244,7 @@ jobs:
         run: |
           echo "## ❌ Colorfolk Build Failed"
           echo ""
-          echo "Check the logs in the `test-logs` artifact for details."
+          echo "Check the logs in the test-logs artifact for details."
           echo "Common issues:"
           echo "- Scene loading errors (check .tscn files)"
           echo "- Script parse errors (check .gd files)"
