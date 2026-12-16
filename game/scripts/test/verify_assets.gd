@@ -43,10 +43,10 @@ func _initialize():
 	
 	print("\n=== Summary: %d errors ===" % errors)
 	if errors > 0:
-		quit(1)
+		OS.set_exit_code(1)
 	else:
 		print("✓ All assets loaded successfully!")
-		quit(0)
+		OS.set_exit_code(0)
 
 func _finalize(): pass
-func _idle(delta): return true
+func _idle(delta): return false
