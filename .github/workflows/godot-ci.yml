@@ -104,10 +104,12 @@ jobs:
       - name: Run MainLoop Logic Test (Headless)
         continue-on-error: true
         run: |
+          set -o pipefail
           cd ${{ env.PROJECT_PATH }}
-          godot --headless -s res://scripts/test/main_loop_test.gd 2>&1 | tee mainloop_test.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          timeout 90s godot --headless --path . -s res://scripts/test/main_loop_test.gd 2>&1 | tee mainloop_test.log
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ ${status} -ne 0 ]; then
             echo "::error::MainLoop test failed"
             exit 1
           fi
@@ -116,10 +118,12 @@ jobs:
       - name: Verify GLB Asset Loading
         continue-on-error: true
         run: |
+          set -o pipefail
           cd ${{ env.PROJECT_PATH }}
-          godot --headless -s res://scripts/test/verify_assets.gd 2>&1 | tee asset_verify.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          timeout 120s godot --headless --path . -s res://scripts/test/verify_assets.gd 2>&1 | tee asset_verify.log
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ ${status} -ne 0 ]; then
             echo "::error::Asset verification failed"
             exit 1
           fi
@@ -128,10 +132,12 @@ jobs:
       - name: Run Python Logic Validation (Reference)
         continue-on-error: true
         run: |
+          set -o pipefail
           cd ${{ env.PROJECT_PATH }}/..
-          python3 docs/sim/simulation_logic_test.py 2>&1 | tee python_validation.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          timeout 90s python3 docs/sim/simulation_logic_test.py 2>&1 | tee python_validation.log
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ ${status} -ne 0 ]; then
             echo "::error::Python validation failed"
             exit 1
           fi
@@ -139,11 +145,13 @@ jobs:
       # ==================== BUILD ANDROID APK ====================
       - name: Build Android APK
         run: |
+          set -o pipefail
           cd ${{ env.PROJECT_PATH }}
           mkdir -p builds/android
-          godot --headless --export-release "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          timeout 300s godot --headless --path . --export-release "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ ${status} -ne 0 ]; then
             echo "::error::Android build failed"
             cat android_build.log
             exit 1
