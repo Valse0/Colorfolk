@@ -183,8 +183,8 @@ func test_report_generation() -> void:
 	assert(analysis["analysis"].has("move_efficiency"))
 	assert(analysis["analysis"].has("statistical_significance"))
 	
-	print("  Analysis keys: %s" % analysis["analysis"].keys())
-	print("  Strategy ranking: %s" % analysis["analysis"]["strategy_comparison"]["ranking"])
+	print("  Analysis keys: %s" % str(analysis["analysis"].keys()))
+	print("  Strategy ranking: %s" % str(analysis["analysis"]["strategy_comparison"]["ranking"]))
 	print("  Report saved to: %s" % analysis["report_path"])
 	
 	print("✓ Report Generation test passed")

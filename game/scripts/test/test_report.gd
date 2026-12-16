@@ -446,15 +446,15 @@ func _analyze_move_efficiency(results: Dictionary) :
 	}
 
 
-func _calculate_moves_win_correlation(data: Array[Dictionary]) :
+func _calculate_moves_win_correlation(data):
 	if data.size() < 2:
 		return 0.0
 	
 	var moves = []
 	var wins = []
 	for d in data:
-		moves.append(d.moves)
-		wins.append(1.0 if d.won else 0.0)
+		moves.append(d["moves"])
+		wins.append(1.0 if d["won"] else 0.0)
 	
 	return _correlation(moves, wins)
 
@@ -707,15 +707,16 @@ func _save_analysis_markdown(base_name: String, analysis: Dictionary) :
 	lines.append("")
 	lines.append("| Strategy | Avg Moves (All) | Avg Moves (Win) | Avg Moves (Loss) | Efficiency |")
 	lines.append("|----------|-----------------|-----------------|------------------|------------|")
-	for strat in efficiency["by_strategy"]:
-		var es = efficiency["by_strategy"][strat]
-		lines.append("| %s | %.1f | %.1f | %.1f | %.3f |" % [
-			strat,
-			es["avg_moves_overall"],
-			es["avg_moves_winning"],
-			es["avg_moves_losing"],
-			es["move_efficiency"],
-		])
+	if efficiency and efficiency.has("by_strategy"):
+		for strat in efficiency["by_strategy"]:
+			var es = efficiency["by_strategy"][strat]
+			lines.append("| %s | %.1f | %.1f | %.1f | %.3f |" % [
+				strat,
+				es["avg_moves_overall"],
+				es["avg_moves_winning"],
+				es["avg_moves_losing"],
+				es["move_efficiency"],
+			])
 	lines.append("")
 	
 	# Statistical Significance
@@ -733,19 +734,19 @@ func _save_analysis_markdown(base_name: String, analysis: Dictionary) :
 	lines.append("")
 	
 	# Difficulty Curve
-	var curve = analysis.difficulty_curve
+	var curve = analysis["difficulty_curve"]
 	lines.append("## Difficulty Curve Data")
 	lines.append("")
 	lines.append("| Level | Difficulty | Random | Greedy | Heuristic | Solver |")
 	lines.append("|-------|------------|--------|--------|-----------|--------|")
 	for c in curve:
 		lines.append("| %d | %.3f | %.1f%% | %.1f%% | %.1f%% | %.1f%% |" % [
-			c.level_index,
-			c.difficulty_score,
-			c.random_bot_wr * 100,
-			c.greedy_bot_wr * 100,
-			c.heuristic_bot_wr * 100,
-			c.solver_bot_wr * 100,
+			c["level_index"],
+			c["difficulty_score"],
+			c["random_bot_wr"] * 100,
+			c["greedy_bot_wr"] * 100,
+			c["heuristic_bot_wr"] * 100,
+			c["solver_bot_wr"] * 100,
 		])
 	lines.append("")
 	
@@ -764,18 +765,18 @@ func _save_chart_data(base_name: String, analysis: Dictionary) :
 	
 	# Build difficulty curve series data
 	var dc_series = []
-	for c in analysis.difficulty_curve:
-		dc_series.append({"name": "RandomBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "random_bot_wr")})
-		dc_series.append({"name": "GreedyBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "greedy_bot_wr")})
-		dc_series.append({"name": "HeuristicBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "heuristic_bot_wr")})
-		dc_series.append({"name": "SolverBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "solver_bot_wr")})
-		dc_series.append({"name": "Difficulty Score", "data": _build_curve_data(analysis.difficulty_curve, "difficulty_score")})
+	for c in analysis["difficulty_curve"]:
+		dc_series.append({"name": "RandomBot Win Rate", "data": _build_curve_data(analysis["difficulty_curve"], "random_bot_wr")})
+		dc_series.append({"name": "GreedyBot Win Rate", "data": _build_curve_data(analysis["difficulty_curve"], "greedy_bot_wr")})
+		dc_series.append({"name": "HeuristicBot Win Rate", "data": _build_curve_data(analysis["difficulty_curve"], "heuristic_bot_wr")})
+		dc_series.append({"name": "SolverBot Win Rate", "data": _build_curve_data(analysis["difficulty_curve"], "solver_bot_wr")})
+		dc_series.append({"name": "Difficulty Score", "data": _build_curve_data(analysis["difficulty_curve"], "difficulty_score")})
 		break  # Only need to build once
 	
 	# Build strategy win rates data
 	var swr_data = []
-	for strat in analysis.strategy_comparison.ranking:
-		swr_data.append({"x": strat, "y": analysis.strategy_comparison.by_strategy[strat].overall_win_rate * 100})
+	for strat in analysis["strategy_comparison"]["ranking"]:
+		swr_data.append({"x": strat, "y": analysis["strategy_comparison"]["by_strategy"][strat]["overall_win_rate"] * 100})
 	
 	var chart_data = {
 		"difficulty_curve": {
@@ -797,19 +798,19 @@ func _save_chart_data(base_name: String, analysis: Dictionary) :
 			"title": "Average Bank Usage by Strategy",
 			"x_label": "Strategy",
 			"y_label": "Avg Max Bank Slots Used",
-			"data": _build_chart_data_strategies(analysis.bank_usage_analysis.by_strategy, "avg_max_bank"),
+			"data": _build_chart_data_strategies(analysis["bank_usage_analysis"]["by_strategy"], "avg_max_bank"),
 		},
 		"move_efficiency": {
 			"type": "bar",
 			"title": "Move Efficiency by Strategy",
 			"x_label": "Strategy",
 			"y_label": "Avg Moves to Win",
-			"data": _build_chart_data_strategies_filtered(analysis.move_efficiency.by_strategy, "avg_moves_winning", 0.0),
+			"data": _build_chart_data_strategies_filtered(analysis["move_efficiency"]["by_strategy"], "avg_moves_winning", 0.0),
 		},
 		"failure_reasons": {
 			"type": "pie",
 			"title": "Failure Reasons Distribution",
-			"data": _build_chart_data_failure_reasons(analysis.failure_patterns.top_reasons),
+			"data": _build_chart_data_failure_reasons(analysis["failure_patterns"]["top_reasons"]),
 		},
 	}
 	
@@ -896,10 +897,10 @@ static func _build_chart_data_failure_reasons(top_reasons: Array[Dictionary]) :
 	return result
 
 
-static func _build_curve_data(curve: Array[Dictionary], key: String) :
+static func _build_curve_data(curve, key):
 	var result = []
 	for c in curve:
-		result.append({"x": c.level_index, "y": c[key] * 100})
+		result.append({"x": c["level_index"], "y": c[key] * 100})
 	return result
 
 
