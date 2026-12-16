@@ -59,6 +59,8 @@ jobs:
           unzip -q cmdline-tools.zip -d "${ANDROID_SDK_ROOT}/cmdline-tools"
           mv "${ANDROID_SDK_ROOT}/cmdline-tools/cmdline-tools" "${ANDROID_SDK_ROOT}/cmdline-tools/latest"
           echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}" >> $GITHUB_ENV
+          echo "ANDROID_HOME=${ANDROID_SDK_ROOT}" >> $GITHUB_ENV
+          echo "JAVA_HOME=${JAVA_HOME}" >> $GITHUB_ENV
           echo "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin" >> $GITHUB_PATH
           echo "${ANDROID_SDK_ROOT}/platform-tools" >> $GITHUB_PATH
 
@@ -66,6 +68,9 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" "ndk;27.0.12077973" > /dev/null
+          test -x "${JAVA_HOME}/bin/java"
+          test -x "${ANDROID_SDK_ROOT}/platform-tools/adb"
+          java -version
 
       # ==================== VALIDATE PROJECT STRUCTURE ====================
       - name: Verify Project Structure
@@ -89,8 +94,9 @@ jobs:
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
           timeout 180s godot --headless --path . --quit-after 120 res://scenes/test/minimal_test.tscn 2>&1 | tee minimal_test.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ ${status} -ne 0 ]; then
             echo "::error::Minimal test failed"
             exit 1
           fi
