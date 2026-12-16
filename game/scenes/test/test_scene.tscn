@@ -18,7 +18,7 @@ background_energy = 0.5
 fog_enabled = true
 fog_mode = 1
 fog_density = 0.02
-fog_light_color = Color(0.6, 0.7, 0.8)
+fog_light_color = Color(0.6, 0.7, 0.8, 1.0)
 fog_light_energy = 0.5
 
 [node name="TestScene" type="Node3D"]
