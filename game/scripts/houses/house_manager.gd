@@ -78,17 +78,17 @@ func create_house(house_data: Dictionary) -> void:
 	_setup_house_materials(house_node, color_index)
 	
 	_houses[house_data.id] = {
-		node: house_node,
-		data: house_data,
-		state: "faded",  # faded, filling, completed
-		filled_cells: 0,
-		target_filled: 0,
-		fill_progress: 0.0,
+		"node": house_node,
+		"data": house_data,
+		"state": "faded",  # faded, filling, completed
+		"filled_cells": 0,
+		"target_filled": 0,
+		"fill_progress": 0.0,
 	}
 
 func _setup_house_materials(house_node: Node3D, color_index: int) -> void:
 	# ColorPalette'ten renkleri al
-	var palette = ColorPalette
+	var palette = get_tree().current_scene.get_node_or_null("ColorPalette")
 	if not palette:
 		return
 	
@@ -167,7 +167,7 @@ func _start_completion_animation(house_id: int) -> void:
 			if mat is ShaderMaterial:
 				tween.tween_property(mat, "shader_parameter/progress", 1.0, 0.5).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 				# Pencere ışıklarını yak
-				var palette = ColorPalette
+				var palette = get_tree().current_scene.get_node_or_null("ColorPalette")
 				if palette:
 					var window_lit = palette.get_window_lit_color(house.data.color_index)
 					tween.tween_property(mat, "shader_parameter/window_color", window_lit, 0.5).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
