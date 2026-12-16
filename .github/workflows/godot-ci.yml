@@ -113,6 +113,27 @@ jobs:
           cd ${{ env.PROJECT_PATH }}
           godot --headless --editor --path . --quit
 
+      - name: Configure Godot Android Export Settings
+        run: |
+          SETTINGS="${HOME}/.config/godot/editor_settings-4.5.tres"
+          mkdir -p "$(dirname "${SETTINGS}")"
+          if [ ! -f "${SETTINGS}" ]; then
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "${SETTINGS}"
+          fi
+          set_setting() {
+            key="$1"
+            value="$2"
+            if grep -q "^${key} =" "${SETTINGS}"; then
+              sed -i "s|^${key} =.*|${key} = \"${value}\"|" "${SETTINGS}"
+            else
+              printf '%s = "%s"\n' "${key}" "${value}" >> "${SETTINGS}"
+            fi
+          }
+          set_setting "export/android/java_sdk_path" "${JAVA_HOME}"
+          set_setting "export/android/android_sdk_path" "${ANDROID_SDK_ROOT}"
+          echo "Godot Java SDK: ${JAVA_HOME}"
+          echo "Godot Android SDK: ${ANDROID_SDK_ROOT}"
+          grep -E '^export/android/(java_sdk_path|android_sdk_path) =' "${SETTINGS}"
       - name: Run Minimal Logic Test (Headless)
         run: |
           set -o pipefail
