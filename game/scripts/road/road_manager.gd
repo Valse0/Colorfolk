@@ -1,4 +1,5 @@
 extends Node3D
+class_name RoadManager
 
 ## Colorfolk - Yol Yöneticisi
 ## Yol döngüsünü oluşturur ve karakterlerin yol üzerindeki pozisyonlarını hesaplar.
