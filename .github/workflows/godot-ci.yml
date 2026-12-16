@@ -75,6 +75,13 @@ jobs:
           test -x "${JAVA_HOME}/bin/java"
           test -x "${ANDROID_SDK_ROOT}/platform-tools/adb"
           java -version
+          mkdir -p "${HOME}/.android"
+          if [ ! -f "${HOME}/.android/debug.keystore" ]; then
+            "${JAVA_HOME}/bin/keytool" -genkeypair -v -keystore "${HOME}/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${HOME}/.android/debug.keystore" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
 
       # ==================== VALIDATE PROJECT STRUCTURE ====================
       - name: Verify Project Structure
@@ -165,7 +172,7 @@ jobs:
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
           mkdir -p builds/android
-          timeout 300s godot --headless --path . --export-release "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
+          timeout 300s godot --headless --path . --export-debug "Android" builds/android/colorfolk.apk 2>&1 | tee android_build.log
           status=${PIPESTATUS[0]}
           echo "Exit code: ${status}"
           if [ ${status} -ne 0 ]; then
