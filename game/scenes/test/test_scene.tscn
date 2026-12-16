@@ -1,13 +1,11 @@
-[gd_scene load_steps=11 format=3 uid="uid://b3qk7j9m8n2p1"]
+[gd_scene load_steps=9 format=3 uid="uid://b3qk7j9m8n2p1"]
 
-[ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="1_game_manager"]
 [ext_resource type="Script" path="res://scripts/characters/character_multi_mesh.gd" id="4_character_multi_mesh"]
 [ext_resource type="Script" path="res://scripts/houses/house_manager.gd" id="5_house_manager"]
 [ext_resource type="Script" path="res://scripts/road/road_manager.gd" id="6_road_manager"]
 [ext_resource type="Script" path="res://scripts/test/test_main.gd" id="7_test_main"]
 [ext_resource type="Shader" path="res://shaders/character_shader.gdshader" id="8_char_shader"]
 [ext_resource type="Shader" path="res://shaders/house_shader.gdshader" id="9_house_shader"]
-[ext_resource type="Script" path="res://scripts/test/game_test.gd" id="11_game_test"]
 
 [sub_resource type="Sky" id="10_sky"]
 radiance_size = 0
@@ -48,4 +46,3 @@ light_shadow_max_distance = 50.0
 
 [node name="CharacterMultiMesh" type="MultiMeshInstance3D" parent="." script = ExtResource("4_character_multi_mesh")]
 
-[node name="GameTest" type="Node" parent="." script = ExtResource("11_game_test")]
