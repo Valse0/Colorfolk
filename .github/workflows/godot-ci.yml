@@ -45,21 +45,17 @@ jobs:
         run: |
           # Godot 4.5.2 version string: 4.5.2.stable.official.6ce3de25a
           # Export templates directory should match the version prefix
-          GODOT_VERSION_DIR="4.5.2.stable.official"
+          GODOT_VERSION_DIR="4.5.2.stable"
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}
           cd /tmp/godot
           wget -q -O templates.tpz "${{ env.EXPORT_TEMPLATES_URL }}"
           unzip -q templates.tpz -d /tmp/godot/templates
-          # The tpz extracts directly to /tmp/godot/templates/ (not templates/templates/)
-          cp -a /tmp/godot/templates/. ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
+          # Godot .tpz archive contains a top-level templates/ directory.
+          cp -a /tmp/godot/templates/templates/. ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_release.apk
           test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_debug.apk
+          test -s ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/android_source.zip
           ls -lh ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}/
-          # Also copy to project directory for headless export
-          mkdir -p ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}
-          cp -a /tmp/godot/templates/. ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
-          # Verify project templates were copied
-          ls -lh ${{ env.PROJECT_PATH }}/.godot/export_templates/${GODOT_VERSION_DIR}/
 
       - name: Verify Export Templates
         run: |
@@ -74,6 +70,19 @@ jobs:
           test -s "${PROJECT_TEMPLATE_DIR}/android_release.apk"
           echo "Project Android export templates verified:"
           ls -lh "${PROJECT_TEMPLATE_DIR}/android_debug.apk" "${PROJECT_TEMPLATE_DIR}/android_release.apk"
+
+      - name: Install Android Build Template into Project
+        run: |
+          set -o pipefail
+          cd ${{ env.PROJECT_PATH }}
+          timeout 120s godot --headless --path . --install-android-build-template 2>&1 | tee android_template_install.log
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ "${status}" -ne 0 ]; then
+            cat android_template_install.log
+            exit "${status}"
+          fi
+          test -f android/build/build.gradle
 
       # ==================== SETUP ANDROID SDK (Manual) ====================
       - name: Install Android SDK
@@ -142,14 +151,14 @@ jobs:
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
           timeout 180s godot --headless --path . --quit-after 120 res://scenes/test/test_scene.tscn 2>&1 | tee visual_test.log
-          echo "Exit code: ${PIPESTATUS[0]}"
-          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+          status=${PIPESTATUS[0]}
+          echo "Exit code: ${status}"
+          if [ "${status}" -ne 0 ]; then
             echo "::error::Visual test failed"
-            exit 1
+            exit "${status}"
           fi
 
       - name: Run MainLoop Logic Test (Headless)
-        continue-on-error: true
         run: |
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
@@ -163,7 +172,6 @@ jobs:
 
       # ==================== VERIFY ASSET LOADING ====================
       - name: Verify GLB Asset Loading
-        continue-on-error: true
         run: |
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}
@@ -177,7 +185,6 @@ jobs:
 
       # ==================== PYTHON VALIDATION (Reference) ====================
       - name: Run Python Logic Validation (Reference)
-        continue-on-error: true
         run: |
           set -o pipefail
           cd ${{ env.PROJECT_PATH }}/..
