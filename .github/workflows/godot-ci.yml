@@ -66,18 +66,8 @@ jobs:
           ls -lh "${TEMPLATE_DIR}/android_debug.apk" "${TEMPLATE_DIR}/android_release.apk"
           echo "Global Android export templates verified."
 
-      - name: Install Android Build Template into Project
-        run: |
-          set -o pipefail
-          cd ${{ env.PROJECT_PATH }}
-          timeout 120s godot --headless --path . --install-android-build-template 2>&1 | tee android_template_install.log
-          status=${PIPESTATUS[0]}
-          echo "Exit code: ${status}"
-          if [ "${status}" -ne 0 ]; then
-            cat android_template_install.log
-            exit "${status}"
-          fi
-          test -f android/build/build.gradle
+      # Standard APK templates are installed globally above; Gradle project template is not used.
+
 
       # ==================== SETUP ANDROID SDK (Manual) ====================
       - name: Install Android SDK
