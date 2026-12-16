@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b3qk7j9m8n2p1"]
+[gd_scene load_steps=14 format=3 uid="uid://b3qk7j9m8n2p1"]
 
 [ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="1_game_manager"]
 [ext_resource type="Script" path="res://scripts/core/simulation.gd" id="2_simulation"]
