@@ -65,7 +65,7 @@ func _create_placeholder_meshes() -> void:
 	sphere.height = 0.25
 	
 	st.append_from(box, 0, Transform3D.IDENTITY)
-	st.append_from(sphere, 0, Transform3D.IDENTITY.translated(Vector3(0, 0.35, 0))
+	st.append_from(sphere, 0, Transform3D.IDENTITY.translated(Vector3(0, 0.35, 0)))
 	st.commit(char_mesh)
 	
 	character_mesh.character_mesh = char_mesh
