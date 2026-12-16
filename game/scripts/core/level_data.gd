@@ -94,8 +94,10 @@ func validate(run_solver: bool = false) -> bool:
 	return true
 
 ## Basit test bölümü oluştur (M0 için)
-static func create_test_level() -> LevelData:
-	var level = LevelData.new()
+static func create_test_level():
+	var LevelDataClass = load("res://scripts/core/level_data.gd")
+	var level = Resource.new()
+	level.script = LevelDataClass
 	level.level_index = 0
 	level.grid_size = Vector2i(6, 6)
 	level.color_count = 3

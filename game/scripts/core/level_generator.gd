@@ -28,8 +28,9 @@ const SHAPE_WEIGHTS = {
 	"konak": 10,
 }
 
-func generate_level(level_index: int, grid_size: Vector2i, color_count: int, bank_slots: int, max_group_size: int) -> LevelData:
-	var level = LevelData.new()
+func generate_level(level_index: int, grid_size: Vector2i, color_count: int, bank_slots: int, max_group_size: int):
+	var LevelDataClass = load("res://scripts/core/level_data.gd")
+	var level = LevelDataClass.new()
 	level.level_index = level_index
 	level.grid_size = grid_size
 	level.color_count = color_count
@@ -218,7 +219,7 @@ func _generate_groups(houses: Array[Dictionary], color_count: int, max_group_siz
 		var remaining = color_totals[color_idx]
 		while remaining > 0:
 			var group_size = min(rng.randi_range(2, max_group_size), remaining)
-			all_groups.append({color_index: color_idx, count: group_size})
+			all_groups.append({"color_index": color_idx, "count": group_size})
 			remaining -= group_size
 	
 	# Grupları karıştır
