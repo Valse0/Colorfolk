@@ -22,10 +22,10 @@ signal game_completed(result: Dictionary)
 signal game_failed(reason: String)
 
 ## İç state
-var _simulation: Simulation
-var _level_data: Resource
-var _strategy_func: Callable
-var _rng: RandomNumberGenerator
+var _simulation
+var _level_data
+var _strategy_func
+var _rng
 
 ## Çalışma zamanı metrikleri
 var _current_run_metrics: Dictionary = {}
@@ -55,12 +55,14 @@ func run_level(level: Resource, runs: int = 1, strategy_override: int = -1) -> A
 ## Tek oyun koştur
 func _run_single_game(level: Resource, run_index: int, strategy_override: int) -> Dictionary:
 	_level_data = level
-	_simulation = Simulation.new()
+	var SimClass = load("res://scripts/core/simulation.gd")
+	_simulation = SimClass.new()
 	_simulation.initialize(_level_data)
 	
 	# Strateji seç
 	var strat_type = strategy_override if strategy_override >= 0 else strategy_type
-	_strategy_func = BotStrategies.get_strategy(BotStrategies.StrategyType(strat_type))
+	var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
+	_strategy_func = BotStrategiesClass.get_strategy(BotStrategiesClass.StrategyType(strat_type))
 	
 	# Metrikleri sıfırla
 	_step_count = 0
@@ -78,7 +80,7 @@ func _run_single_game(level: Resource, run_index: int, strategy_override: int) -
 	game_result.duration_seconds = end_time - _start_time
 	game_result.run_index = run_index
 	game_result.level_index = level.level_index
-	game_result.strategy = BotStrategies.get_strategy_name(BotStrategies.StrategyType(strat_type))
+	game_result.strategy = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strat_type))
 	game_result.max_bank_usage = _max_bank_usage
 	game_result.total_moves = _step_count
 	game_result.move_sequence = _move_sequence.duplicate() if track_move_sequence else []
@@ -124,10 +126,10 @@ func _play_game_loop() -> Dictionary:
 				return _create_result(false, "loss", "Bank full, no groups can place, road empty")
 		
 		# Stratejiden hamle al
-		var decision: BotStrategies.BotDecision
+		var decision
 		
 		# SolverBot özel parametre gerektirir
-		if strategy_type == 2 or (strategy_override >= 0 and strategy_override == 2):
+		if strategy_type == 2:
 			decision = _strategy_func.call(_simulation, solver_lookahead_depth)
 		else:
 			decision = _strategy_func.call(_simulation)
@@ -246,7 +248,8 @@ func _calculate_stars(max_bank_used: int, bank_slots: int) -> int:
 ## Çalıştırma sırasında strateji değiştir (A/B testi için)
 func set_strategy(new_strategy_type: int) -> void:
 	strategy_type = new_strategy_type
-	_strategy_func = BotStrategies.get_strategy(BotStrategies.StrategyType(new_strategy_type))
+	var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
+	_strategy_func = BotStrategiesClass.get_strategy(BotStrategiesClass.BotStrategyType(new_strategy_type))
 
 
 ## Mevcut metrikleri al (canlı izleme için)

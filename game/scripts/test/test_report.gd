@@ -132,7 +132,13 @@ func _analyze_strategies(results: Dictionary) -> Dictionary:
 	
 	# Ranking
 	var ranked = comparison.keys()
-	ranked.sort_custom(self, "_rank_by_win_rate")
+	ranked.sort_custom(func(a: String, b: String) -> int:
+		var wr_a = comparison[a].overall_win_rate
+		var wr_b = comparison[b].overall_win_rate
+		if wr_a > wr_b: return -1
+		elif wr_a < wr_b: return 1
+		return 0
+	)
 	
 	return {
 		"by_strategy": comparison,
@@ -140,11 +146,6 @@ func _analyze_strategies(results: Dictionary) -> Dictionary:
 		"best_overall": ranked[0] if ranked.size() > 0 else null,
 		"worst_overall": ranked[-1] if ranked.size() > 0 else null,
 	}
-
-
-func _rank_by_win_rate(a: String, b: String) -> int:
-	# strategy_stats'a erişim için closure kullanılamıyor, global tut
-	return 0  # _analyze_strategies içinde inline sıralama yapıyoruz
 
 
 ## Seviye zorluk analizi
@@ -193,7 +194,13 @@ func _analyze_level_difficulty(results: Dictionary) -> Dictionary:
 	# Sırala
 	var sorted_levels = {}
 	var level_keys = level_stats.keys()
-	level_keys.sort_custom(self, "_sort_by_level_index")
+	level_keys.sort_custom(func(a: String, b: String) -> int:
+		var ai = a.to_int()
+		var bi = b.to_int()
+		if ai < bi: return -1
+		elif ai > bi: return 1
+		return 0
+	)
 	for k in level_keys:
 		sorted_levels[k] = level_stats[k]
 	
@@ -237,14 +244,6 @@ func _find_extreme_level(level_stats: Dictionary, easiest: bool) -> Dictionary:
 	return {"level": best_key, "difficulty": best_score, "details": level_stats[best_key]}
 
 
-func _sort_by_level_index(a: String, b: String) -> int:
-	var ai = a.to_int()
-	var bi = b.to_int()
-	if ai < bi: return -1
-	if ai > bi: return 1
-	return 0
-
-
 ## Zorluk eğrisi verisi (grafik için)
 func _generate_difficulty_curve_data(results: Dictionary) -> Array[Dictionary]:
 	var curve = []
@@ -268,15 +267,13 @@ func _generate_difficulty_curve_data(results: Dictionary) -> Array[Dictionary]:
 		})
 	
 	# Level index'e göre sırala
-	curve.sort_custom(self, "_sort_curve_by_level")
+	curve.sort_custom(func(a: Dictionary, b: Dictionary) -> int:
+		if a.level_index < b.level_index: return -1
+		elif a.level_index > b.level_index: return 1
+		return 0
+	)
 	
 	return curve
-
-
-func _sort_curve_by_level(a: Dictionary, b: Dictionary) -> int:
-	if a.level_index < b.level_index: return -1
-	if a.level_index > b.level_index: return 1
-	return 0
 
 
 ## Başarısızlık patern analizi
@@ -305,21 +302,24 @@ func _analyze_failure_patterns(results: Dictionary) -> Dictionary:
 	var sorted_reasons = []
 	for reason in failure_reasons:
 		sorted_reasons.append({"reason": reason, "count": failure_reasons[reason]})
-	sorted_reasons.sort_custom(self, "_sort_by_count_desc")
+	sorted_reasons.sort_custom(func(a: Dictionary, b: Dictionary) -> int:
+		if a.count > b.count: return -1
+		elif a.count < b.count: return 1
+		return 0
+	)
+	
+	# Sum values
+	var total_failures = 0
+	for v in failure_reasons.values():
+		total_failures += v
 	
 	return {
-		"total_failures": sum(failure_reasons.values()),
+		"total_failures": total_failures,
 		"by_reason": failure_reasons,
 		"top_reasons": sorted_reasons.slice(0, min(10, sorted_reasons.size())),
 		"by_strategy": failure_by_strategy,
 		"by_level": failure_by_level,
 	}
-
-
-func _sort_by_count_desc(a: Dictionary, b: Dictionary) -> int:
-	if a.count > b.count: return -1
-	if a.count < b.count: return 1
-	return 0
 
 
 ## Bank kullanım analizi
@@ -761,26 +761,35 @@ func _save_chart_data(base_name: String, analysis: Dictionary) -> void:
 	if not file:
 		return
 	
+	# Build difficulty curve series data
+	var dc_series = []
+	for c in analysis.difficulty_curve:
+		dc_series.append({"name": "RandomBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "random_bot_wr")})
+		dc_series.append({"name": "GreedyBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "greedy_bot_wr")})
+		dc_series.append({"name": "HeuristicBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "heuristic_bot_wr")})
+		dc_series.append({"name": "SolverBot Win Rate", "data": _build_curve_data(analysis.difficulty_curve, "solver_bot_wr")})
+		dc_series.append({"name": "Difficulty Score", "data": _build_curve_data(analysis.difficulty_curve, "difficulty_score")})
+		break  # Only need to build once
+	
+	# Build strategy win rates data
+	var swr_data = []
+	for strat in analysis.strategy_comparison.ranking:
+		swr_data.append({"x": strat, "y": analysis.strategy_comparison.by_strategy[strat].overall_win_rate * 100})
+	
 	var chart_data = {
 		"difficulty_curve": {
 			"type": "line",
 			"title": "Difficulty Curve by Level",
 			"x_label": "Level Index",
 			"y_label": "Difficulty Score",
-			"series": [
-				{"name": "RandomBot Win Rate", "data": [{"x": c.level_index, "y": c.random_bot_wr * 100} for c in analysis.difficulty_curve]},
-				{"name": "GreedyBot Win Rate", "data": [{"x": c.level_index, "y": c.greedy_bot_wr * 100} for c in analysis.difficulty_curve]},
-				{"name": "HeuristicBot Win Rate", "data": [{"x": c.level_index, "y": c.heuristic_bot_wr * 100} for c in analysis.difficulty_curve]},
-				{"name": "SolverBot Win Rate", "data": [{"x": c.level_index, "y": c.solver_bot_wr * 100} for c in analysis.difficulty_curve]},
-				{"name": "Difficulty Score", "data": [{"x": c.level_index, "y": c.difficulty_score * 100} for c in analysis.difficulty_curve]},
-			]
+			"series": dc_series
 		},
 		"strategy_win_rates": {
 			"type": "bar",
 			"title": "Strategy Win Rates (Overall)",
 			"x_label": "Strategy",
 			"y_label": "Win Rate (%)",
-			"data": [{"x": strat, "y": analysis.strategy_comparison.by_strategy[strat].overall_win_rate * 100} for strat in analysis.strategy_comparison.ranking]
+			"data": swr_data
 		},
 		"bank_usage": {
 			"type": "bar",
@@ -884,3 +893,38 @@ static func _build_chart_data_failure_reasons(top_reasons: Array[Dictionary]) ->
 	for r in top_reasons:
 		result.append({"label": r.reason, "value": r.count})
 	return result
+
+
+static func _build_curve_data(curve: Array[Dictionary], key: String) -> Array[Dictionary]:
+	var result = []
+	for c in curve:
+		result.append({"x": c.level_index, "y": c[key] * 100})
+	return result
+
+
+## Find latest JSON report in input directory
+func _find_latest_json_report() -> String:
+	var dir = DirAccess.open(input_directory)
+	if not dir:
+		return ""
+	
+	var files = []
+	dir.list_dir_begin()
+	var file_name = dir.get_next()
+	while file_name != "":
+		if file_name.ends_with(".json") and file_name.begins_with("batch_test_"):
+			files.append(file_name)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	
+	if files.is_empty():
+		return ""
+	
+	# Sort by name descending (timestamp format)
+	files.sort_custom(func(a: String, b: String) -> int:
+		if a > b: return -1
+		if a < b: return 1
+		return 0
+	)
+	
+	return "%s%s" % [input_directory, files[0]]

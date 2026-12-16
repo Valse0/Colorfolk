@@ -39,8 +39,8 @@ signal level_tested(level_index: int, strategy: String, result: Dictionary)
 signal all_tests_completed(final_report: Dictionary)
 
 ## İç state
-var _bot_runner: BotRunner
-var _level_generator: LevelGenerator
+var _bot_runner
+var _level_generator
 var _results: Dictionary = {}
 var _test_count: int = 0
 var _completed_tests: int = 0
@@ -48,11 +48,13 @@ var _start_time: float = 0.0
 
 
 func _init() -> void:
-	_bot_runner = BotRunner.new()
+	var BotRunnerClass = load("res://scripts/test/bot_runner.gd")
+	_bot_runner = BotRunnerClass.new()
 	_bot_runner.max_steps_per_game = max_steps_per_game
 	_bot_runner.solver_lookahead_depth = solver_lookahead_depth
 	
-	_level_generator = LevelGenerator.new()
+	var LevelGeneratorClass = load("res://scripts/core/level_generator.gd")
+	_level_generator = LevelGeneratorClass.new()
 	
 	# Çıktı dizinini oluştur
 	var dir = DirAccess.open(output_directory)
@@ -90,7 +92,8 @@ func run_all_tests() -> Dictionary:
 		
 		# Her strateji için
 		for strategy_type in strategies_to_test:
-			var strat_name = BotStrategies.get_strategy_name(BotStrategies.StrategyType(strategy_type))
+			var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
+			var strat_name = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strategy_type))
 			_results[str(level.level_index)][strat_name] = {
 				"runs": [],
 				"summary": {}
@@ -477,7 +480,8 @@ func analyze_level_difficulty(level: Resource) -> Dictionary:
 	var difficulty_data = {}
 	
 	for strategy_type in strategies_to_test:
-		var strat_name = BotStrategies.get_strategy_name(BotStrategies.StrategyType(strategy_type))
+		var BotStrategiesClass = load("res://scripts/test/bot_strategies.gd")
+		var strat_name = BotStrategiesClass.get_strategy_name(BotStrategiesClass.StrategyType(strategy_type))
 		var runs = _bot_runner.run_level(level, 5, strategy_type)  # 5 koşma yeterli
 		
 		var wins = 0
@@ -531,14 +535,12 @@ func generate_difficulty_curve() -> Array[Dictionary]:
 		curve.append(analysis)
 	
 	# Level index'e göre sırala
-	curve.sort_custom(self, "_sort_by_level_index")
+	curve.sort_custom(func(a: Dictionary, b: Dictionary) -> int:
+		var idx_a = a.level_index
+		var idx_b = b.level_index
+		if idx_a < idx_b: return -1
+		if idx_a > idx_b: return 1
+		return 0
+	)
 	
 	return curve
-
-
-func _sort_by_level_index(a: Dictionary, b: Dictionary) -> int:
-	var idx_a = a.level_index
-	var idx_b = b.level_index
-	if idx_a < idx_b: return -1
-	if idx_a > idx_b: return 1
-	return 0
