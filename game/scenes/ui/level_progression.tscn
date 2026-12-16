@@ -1,0 +1,67 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/level_progression.gd" id="1_level_progression"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_map_button.tscn" id="2_level_button"]
+
+[node name="LevelProgression" type="Control"]
+script = ExtResource("1_level_progression")
+
+[node name="Background" type="ColorRect" parent="."]
+color = Color(0.1, 0.1, 0.15, 1)
+anchors_preset = 15
+offset_left = 0
+offset_top = 0
+offset_right = 0
+offset_bottom = 0
+
+[node name="TitleContainer" type="HBoxContainer" parent="."]
+anchors_preset = 9
+offset_left = 40
+offset_top = 40
+offset_right = -40
+offset_bottom = 80
+separation = 20
+
+[node name="CurrentLevelLabel" type="Label" parent="TitleContainer"]
+text = "Level: 1"
+theme_override_font_size = 24
+
+[node name="TotalStarsLabel" type="Label" parent="TitleContainer"]
+text = "Total Stars: 0 / 30"
+theme_override_font_size = 18
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+anchors_preset = 15
+offset_left = 40
+offset_top = 120
+offset_right = -40
+offset_bottom = -120
+
+[node name="MapContainer" type="GridContainer" parent="ScrollContainer"]
+columns = 5
+cell_size = Vector2i(140, 160)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelButtonTemplate" type="PackedScene" parent="."]
+path = "res://scenes/ui/level_map_button.tscn"
+
+[node name="BackButton" type="Button" parent="."]
+text = "BACK"
+anchors_preset = 1
+offset_left = 40
+offset_bottom = -40
+offset_right = 180
+offset_top = -80
+theme_override_font_size = 24
+
+[node name="VersionLabel" type="Label" parent="."]
+text = "v0.1.0"
+anchors_preset = 6
+offset_left = 40
+offset_bottom = -20
+offset_right = 200
+offset_top = -20
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_size = 14
