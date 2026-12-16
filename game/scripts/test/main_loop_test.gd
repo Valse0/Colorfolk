@@ -47,6 +47,7 @@ func _initialize() -> void:
 		_print_state(simulation)
 	
 	print("\n=== Test Complete ===")
+	OS.exit(0)
 
 func _finalize() -> void:
 	pass
