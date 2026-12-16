@@ -58,7 +58,6 @@ func solve(level) -> SolverResult:
 	# Check if already solved (edge case)
 	if _is_goal_state(initial_state):
 		result.solvable = true
-		result.solution = []
 		result.time_ms = Time.get_ticks_msec() - start_time
 		return result
 	
@@ -365,7 +364,7 @@ func _process_group_lap(group: Dictionary, state: SolverState) -> Dictionary:
 
 ## Get visible houses from a road position (uses level_data for geometry)
 func _get_visible_houses_from_road(road_pos: Vector2i, state: SolverState) -> Array[Dictionary]:
-	var visible = []
+	var visible: Array[Dictionary] = []
 	var line = _get_line_for_road_pos(road_pos)
 	
 	for cell in line:
@@ -382,7 +381,7 @@ func _get_visible_houses_from_road(road_pos: Vector2i, state: SolverState) -> Ar
 				break
 	
 	# Deduplicate by house id
-	var unique = []
+	var unique: Array[Dictionary] = []
 	var seen = []
 	for h in visible:
 		if h.id not in seen:
@@ -393,7 +392,7 @@ func _get_visible_houses_from_road(road_pos: Vector2i, state: SolverState) -> Ar
 
 ## Calculate line of sight from road position (same as Simulation)
 func _get_line_for_road_pos(road_pos: Vector2i) -> Array[Vector2i]:
-	var line = []
+	var line: Array[Vector2i] = []
 	var x = road_pos.x
 	var y = road_pos.y
 	var w = level_data.grid_size.x
@@ -530,7 +529,8 @@ func _search(initial_state) -> Array[int]:
 			if not inserted:
 				queue.append([new_state, new_priority])
 	
-	return []
+	var empty_solution: Array[int] = []
+	return empty_solution
 
 ## Heuristic action ordering
 func _order_actions_heuristic(state: SolverState, actions: Array[int]) -> Array[int]:
