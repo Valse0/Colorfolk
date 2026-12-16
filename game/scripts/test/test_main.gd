@@ -30,13 +30,13 @@ func _setup_resources() -> void:
 	level_data = load("res://scripts/core/level_data.gd").create_test_level()
 	
 	# Shader materyallerini oluştur
-	var char_shader = GDShader.new()
+	var char_shader = Shader.new()
 	char_shader.code = load("res://shaders/character_shader.gdshader").source_code
 	var char_material = ShaderMaterial.new()
 	char_material.shader = char_shader
 	character_mesh.character_material = char_material
 	
-	var house_shader = GDShader.new()
+	var house_shader = Shader.new()
 	house_shader.code = load("res://shaders/house_shader.gdshader").source_code
 	var faded_mat = ShaderMaterial.new()
 	faded_mat.shader = house_shader
