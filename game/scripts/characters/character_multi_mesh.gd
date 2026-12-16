@@ -49,14 +49,14 @@ func add_character(character_id: int, color: Color, start_position: Vector3, tar
 		return false
 	
 	var data = {
-		id: character_id,
-		instance_index: _instance_count,
-		color: color,
-		start_pos: start_position,
-		target_pos: target_position,
-		progress: 0.0,
-		state: "walking",  # walking, entering, celebrating, waiting
-		animation_offset: randf() * 3.14159,  # Rastgele faz için
+		"id": character_id,
+		"instance_index": _instance_count,
+		"color": color,
+		"start_pos": start_position,
+		"target_pos": target_position,
+		"progress": 0.0,
+		"state": "walking",  # walking, entering, celebrating, waiting
+		"animation_offset": randf() * 3.14159,  # Rastgele faz için
 	}
 	
 	_character_data.append(data)
@@ -81,7 +81,8 @@ func update_character(character_id: int, progress: float, state: String = "") ->
 ## Karakteri kaldır
 func remove_character(character_id: int) -> void:
 	var idx = -1
-	for i, data in enumerate(_character_data):
+	for i in range(_character_data.size()):
+		var data = _character_data[i]
 		if data.id == character_id:
 			idx = i
 			break
