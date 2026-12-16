@@ -9,7 +9,7 @@ class_name TestMain
 @onready var character_mesh = %CharacterMultiMesh
 var simulation
 var level_data
-@onready var color_palette = %ColorPalette
+var color_palette
 @onready var camera = %Camera3D
 @onready var game_test = %GameTest
 
@@ -26,6 +26,7 @@ func _ready() -> void:
 func _setup_resources() -> void:
 	# Test verisini ve mantık simülasyonunu sahne düğümlerinden bağımsız oluştur.
 	simulation = load("res://scripts/core/simulation.gd").new()
+	color_palette = load("res://scripts/core/color_palette.gd").new()
 	level_data = load("res://scripts/core/level_data.gd").create_test_level()
 	
 	# Shader materyallerini oluştur
