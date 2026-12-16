@@ -28,9 +28,11 @@ func _setup_multi_mesh() -> void:
 	
 	multimesh = MultiMesh.new()
 	multimesh.mesh = character_mesh
-	multimesh.instance_count = max_characters
-	multimesh.use_colors = true
+	# Godot: transform_format ve use_colors ancak instance_count == 0 iken
+	# değiştirilebilir; instance_count en son ayarlanmalı.
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.instance_count = max_characters
 	
 	# Material ayarla
 	if character_material:

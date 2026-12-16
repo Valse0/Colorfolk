@@ -146,7 +146,7 @@ func _create_house_placeholder_scenes() -> void:
 		root.free()
 
 func _get_window_positions(shape_name: String, size: Vector2i) -> Array[Vector2]:
-	var positions = []
+	var positions: Array[Vector2] = []
 	match shape_name:
 		"kulube":
 			positions.append(Vector2(0, 0))
