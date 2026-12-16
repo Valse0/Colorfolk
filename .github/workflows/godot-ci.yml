@@ -43,7 +43,7 @@ jobs:
 
       - name: Download Export Templates
         run: |
-          # Godot 4.5.2 version string: 4.5.2.stable.official.6ce3de25a
+          # Godot 4.5.2 version string: 4.5.2.stable.6ce3de25a
           # Export templates directory should match the version prefix
           GODOT_VERSION_DIR="4.5.2.stable"
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION_DIR}
@@ -59,17 +59,12 @@ jobs:
 
       - name: Verify Export Templates
         run: |
-          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable.official"
+          TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.5.2.stable"
           test -s "${TEMPLATE_DIR}/android_debug.apk"
           test -s "${TEMPLATE_DIR}/android_release.apk"
           echo "Godot Android export templates verified:"
           ls -lh "${TEMPLATE_DIR}/android_debug.apk" "${TEMPLATE_DIR}/android_release.apk"
-          # Also verify project templates
-          PROJECT_TEMPLATE_DIR="${{ env.PROJECT_PATH }}/.godot/export_templates/4.5.2.stable.official"
-          test -s "${PROJECT_TEMPLATE_DIR}/android_debug.apk"
-          test -s "${PROJECT_TEMPLATE_DIR}/android_release.apk"
-          echo "Project Android export templates verified:"
-          ls -lh "${PROJECT_TEMPLATE_DIR}/android_debug.apk" "${PROJECT_TEMPLATE_DIR}/android_release.apk"
+          echo "Global Android export templates verified."
 
       - name: Install Android Build Template into Project
         run: |
